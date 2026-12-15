@@ -1,0 +1,21 @@
+{
+  "slots": [
+    {
+      "slot_id": "scan_ring0_scope",
+      "mode": "deterministic",
+      "in_type": "SourceSpan",
+      "out_type": "RegisterFile156B"
+    },
+    {
+      "slot_id": "apply_hygiene_patch",
+      "mode": "fuzzy",
+      "in_type": "RegisterFile156B",
+      "out_type": "SemanticPatchOp"
+    }
+  ],
+  "allowed_opcodes": [
+    "REPLACE_SPAN",
+    "WRAP_GUARD",
+    "INSERT_AFTER"
+  ]
+}

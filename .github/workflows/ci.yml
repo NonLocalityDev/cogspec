@@ -1,0 +1,41 @@
+name: CogSpec CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Ensure clang++ on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v clang++ >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y clang
+          fi
+          clang++ --version
+
+      - name: Run CogSpec Microkernel & Four-Pillar Unit Tests
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+
+      - name: Run CogSpec v2.0 Four-Pillar End-to-End Verification
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+          PYTHONPATH: src
+        run: python scripts/verify_v2_end_to_end.py --out build/ci_v2_receipt.json

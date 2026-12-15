@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+.env
+build/
+dist/
+*.egg-info/
+*.log
+*.gguf
+*.cgx.pack
+.cogspec_tx_traces.jsonl
+.DS_Store
+Thumbs.db

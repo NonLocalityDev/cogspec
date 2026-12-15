@@ -1,0 +1,2 @@
+{"rule_id": "ue5_r01_tobjectptr_mesh", "mode": "exact_replace", "pattern_bad": "UStaticMeshComponent* WeaponMesh = nullptr;", "pattern_good": "TObjectPtr<UStaticMeshComponent> WeaponMesh = nullptr;", "source": "official_ue5_migration_guide"}
+{"rule_id": "ue5_r02_private_bp_access", "mode": "exact_replace", "pattern_bad": "UPROPERTY(BlueprintReadOnly, Category=\"Netcode\")", "pattern_good": "UPROPERTY(BlueprintReadOnly, Category=\"Netcode\", meta=(AllowPrivateAccess=\"true\"))", "source": "official_ue5_uht_spec"}

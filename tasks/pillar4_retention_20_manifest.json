@@ -1,0 +1,386 @@
+[
+  {
+    "task_id": "ret_cpp_01",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_01.hpp",
+    "focus_line": 3,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\ninline int compute_step(double dt) {\n    int ticks{dt};\n    return ticks;\n}\n",
+    "reference_fix": "#pragma once\ninline int compute_step(double dt) {\n    int ticks = static_cast<int>(dt);\n    return ticks;\n}\n",
+    "bad_span": "int ticks{dt};",
+    "good_span": "int ticks = static_cast<int>(dt);",
+    "task_oracle": {
+      "regex_required": [
+        "static_cast<int>\\(dt\\)"
+      ],
+      "regex_forbidden": [
+        "int ticks\\{dt\\};"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_cpp_02",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_02.hpp",
+    "focus_line": 4,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\nstruct Counter {\n    int val = 5;\n    int get() { return val; }\n};\ninline int read_counter(const Counter& c) { return c.get(); }\n",
+    "reference_fix": "#pragma once\nstruct Counter {\n    int val = 5;\n    int get() const { return val; }\n};\ninline int read_counter(const Counter& c) { return c.get(); }\n",
+    "bad_span": "int get() { return val; }",
+    "good_span": "int get() const { return val; }",
+    "task_oracle": {
+      "regex_required": [
+        "int get\\(\\) const"
+      ],
+      "regex_forbidden": []
+    }
+  },
+  {
+    "task_id": "ret_cpp_03",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_03.hpp",
+    "focus_line": 4,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\n#include <memory>\ninline std::unique_ptr<int> transfer(std::unique_ptr<int> p) {\n    std::unique_ptr<int> q = p;\n    return q;\n}\n",
+    "reference_fix": "#pragma once\n#include <memory>\ninline std::unique_ptr<int> transfer(std::unique_ptr<int> p) {\n    std::unique_ptr<int> q = std::move(p);\n    return q;\n}\n",
+    "bad_span": "std::unique_ptr<int> q = p;",
+    "good_span": "std::unique_ptr<int> q = std::move(p);",
+    "task_oracle": {
+      "regex_required": [
+        "std::move\\(p\\)"
+      ],
+      "regex_forbidden": [
+        "q = p;"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_cpp_04",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_04.hpp",
+    "focus_line": 1,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\ninline int clamp_val(int x, int lo, int hi) {\n    return std::clamp(x, lo, hi);\n}\n",
+    "reference_fix": "#pragma once\n#include <algorithm>\ninline int clamp_val(int x, int lo, int hi) {\n    return std::clamp(x, lo, hi);\n}\n",
+    "bad_span": "#pragma once",
+    "good_span": "#pragma once\n#include <algorithm>",
+    "task_oracle": {
+      "regex_required": [
+        "#include\\s*<algorithm>"
+      ],
+      "regex_forbidden": []
+    }
+  },
+  {
+    "task_id": "ret_cpp_05",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_05.hpp",
+    "focus_line": 7,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\nstruct BaseOp {\n    virtual int run(int x) const { return x; }\n    virtual ~BaseOp() = default;\n};\nstruct DerivedOp : BaseOp {\n    int run(int x) override { return x + 1; }\n};\n",
+    "reference_fix": "#pragma once\nstruct BaseOp {\n    virtual int run(int x) const { return x; }\n    virtual ~BaseOp() = default;\n};\nstruct DerivedOp : BaseOp {\n    int run(int x) const override { return x + 1; }\n};\n",
+    "bad_span": "int run(int x) override { return x + 1; }",
+    "good_span": "int run(int x) const override { return x + 1; }",
+    "task_oracle": {
+      "regex_required": [
+        "int run\\(int x\\) const override"
+      ],
+      "regex_forbidden": []
+    }
+  },
+  {
+    "task_id": "ret_cpp_06",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_06.hpp",
+    "focus_line": 4,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\nenum class Mode { Idle, Active };\ninline bool is_active(Mode m) {\n    return m == Active;\n}\n",
+    "reference_fix": "#pragma once\nenum class Mode { Idle, Active };\ninline bool is_active(Mode m) {\n    return m == Mode::Active;\n}\n",
+    "bad_span": "return m == Active;",
+    "good_span": "return m == Mode::Active;",
+    "task_oracle": {
+      "regex_required": [
+        "Mode::Active"
+      ],
+      "regex_forbidden": [
+        "m == Active;"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_cpp_07",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_07.hpp",
+    "focus_line": 3,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\ninline int sum_flag(bool ok) {\n    int acc;\n    if (ok) { acc = 10; }\n    return acc;\n}\n",
+    "reference_fix": "#pragma once\ninline int sum_flag(bool ok) {\n    int acc = 0;\n    if (ok) { acc = 10; }\n    return acc;\n}\n",
+    "bad_span": "int acc;",
+    "good_span": "int acc = 0;",
+    "task_oracle": {
+      "regex_required": [
+        "int acc = 0;"
+      ],
+      "regex_forbidden": [
+        "^\\s*int acc;\\s*$"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_cpp_08",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_08.hpp",
+    "focus_line": 4,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\ninline int safe_div(int a, int b) {\n    if (b == 0) { return 0; }\n    int r = a / b;\n}\n",
+    "reference_fix": "#pragma once\ninline int safe_div(int a, int b) {\n    if (b == 0) { return 0; }\n    return a / b;\n}\n",
+    "bad_span": "int r = a / b;",
+    "good_span": "return a / b;",
+    "task_oracle": {
+      "regex_required": [
+        "return a / b;"
+      ],
+      "regex_forbidden": []
+    }
+  },
+  {
+    "task_id": "ret_cpp_09",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_09.hpp",
+    "focus_line": 4,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\n#include <string_view>\ninline std::size_t name_len(std::string_view sv) {\n    return sv.len();\n}\n",
+    "reference_fix": "#pragma once\n#include <string_view>\ninline std::size_t name_len(std::string_view sv) {\n    return sv.size();\n}\n",
+    "bad_span": "return sv.len();",
+    "good_span": "return sv.size();",
+    "task_oracle": {
+      "regex_required": [
+        "sv\\.size\\(\\)"
+      ],
+      "regex_forbidden": [
+        "sv\\.len\\(\\)"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_cpp_10",
+    "track": "cpp_std",
+    "target_path": "src/std/ret_cpp_10.hpp",
+    "focus_line": 3,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1600,
+    "broken_code": "#pragma once\nconstexpr int square_val(int x) {\n    static int calls = 0;\n    ++calls;\n    return x * x;\n}\n",
+    "reference_fix": "#pragma once\nconstexpr int square_val(int x) {\n    return x * x;\n}\n",
+    "bad_span": "    static int calls = 0;\n    ++calls;\n    return x * x;",
+    "good_span": "    return x * x;",
+    "task_oracle": {
+      "regex_required": [
+        "return x \\* x;"
+      ],
+      "regex_forbidden": [
+        "static int calls"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_py_01",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_01.py",
+    "focus_line": 1,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def append_item(val, bucket=[]):\n    bucket.append(val)\n    return bucket\n\na = append_item(1)\nb = append_item(2)\nassert a == [1] and b == [2]\n",
+    "reference_fix": "def append_item(val, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(val)\n    return bucket\n\na = append_item(1)\nb = append_item(2)\nassert a == [1] and b == [2]\n",
+    "bad_span": "def append_item(val, bucket=[]):\n    bucket.append(val)\n    return bucket",
+    "good_span": "def append_item(val, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(val)\n    return bucket",
+    "task_oracle": {
+      "regex_required": [
+        "bucket=None"
+      ],
+      "regex_forbidden": [
+        "bucket=\\[\\]"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_py_02",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_02.py",
+    "focus_line": 2,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def midpoint(lo: int, hi: int) -> int:\n    return (lo + hi) / 2\n\nassert midpoint(1, 4) == 2 and isinstance(midpoint(1, 4), int)\n",
+    "reference_fix": "def midpoint(lo: int, hi: int) -> int:\n    return (lo + hi) // 2\n\nassert midpoint(1, 4) == 2 and isinstance(midpoint(1, 4), int)\n",
+    "bad_span": "return (lo + hi) / 2",
+    "good_span": "return (lo + hi) // 2",
+    "task_oracle": {
+      "regex_required": [
+        "// 2"
+      ],
+      "regex_forbidden": []
+    }
+  },
+  {
+    "task_id": "ret_py_03",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_03.py",
+    "focus_line": 2,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def read_port(cfg: dict) -> int:\n    return cfg['port']\n\nassert read_port({}) == 8080\n",
+    "reference_fix": "def read_port(cfg: dict) -> int:\n    return int(cfg.get('port', 8080))\n\nassert read_port({}) == 8080\n",
+    "bad_span": "return cfg['port']",
+    "good_span": "return int(cfg.get('port', 8080))",
+    "task_oracle": {
+      "regex_required": [
+        "\\.get\\("
+      ],
+      "regex_forbidden": []
+    }
+  },
+  {
+    "task_id": "ret_py_04",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_04.py",
+    "focus_line": 2,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def last_two(items: list[int]) -> list[int]:\n    return items[-2:-1]\n\nassert last_two([10, 20, 30]) == [20, 30]\n",
+    "reference_fix": "def last_two(items: list[int]) -> list[int]:\n    return items[-2:]\n\nassert last_two([10, 20, 30]) == [20, 30]\n",
+    "bad_span": "return items[-2:-1]",
+    "good_span": "return items[-2:]",
+    "task_oracle": {
+      "regex_required": [
+        "items\\[-2:\\]"
+      ],
+      "regex_forbidden": [
+        "items\\[-2:-1\\]"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_py_05",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_05.py",
+    "focus_line": 2,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def sort_by_score(rows: list[tuple[str, int]]) -> list[str]:\n    ordered = sorted(rows, key=lambda r: r[0], reverse=True)\n    return [r[0] for r in ordered]\n\nassert sort_by_score([('z', 10), ('a', 99)]) == ['a', 'z']\n",
+    "reference_fix": "def sort_by_score(rows: list[tuple[str, int]]) -> list[str]:\n    ordered = sorted(rows, key=lambda r: r[1], reverse=True)\n    return [r[0] for r in ordered]\n\nassert sort_by_score([('z', 10), ('a', 99)]) == ['a', 'z']\n",
+    "bad_span": "ordered = sorted(rows, key=lambda r: r[0], reverse=True)",
+    "good_span": "ordered = sorted(rows, key=lambda r: r[1], reverse=True)",
+    "task_oracle": {
+      "regex_required": [
+        "r\\[1\\]"
+      ],
+      "regex_forbidden": []
+    }
+  },
+  {
+    "task_id": "ret_py_06",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_06.py",
+    "focus_line": 2,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def all_positive(nums: list[int]) -> bool:\n    return any(n > 0 for n in nums)\n\nassert all_positive([1, -2, 3]) is False\n",
+    "reference_fix": "def all_positive(nums: list[int]) -> bool:\n    return all(n > 0 for n in nums)\n\nassert all_positive([1, -2, 3]) is False\n",
+    "bad_span": "return any(n > 0 for n in nums)",
+    "good_span": "return all(n > 0 for n in nums)",
+    "task_oracle": {
+      "regex_required": [
+        "return all\\("
+      ],
+      "regex_forbidden": [
+        "return any\\("
+      ]
+    }
+  },
+  {
+    "task_id": "ret_py_07",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_07.py",
+    "focus_line": 2,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def clone_and_push(src: list[int], val: int) -> list[int]:\n    out = src\n    out.append(val)\n    return out\n\norig = [1, 2]\nres = clone_and_push(orig, 3)\nassert orig == [1, 2] and res == [1, 2, 3]\n",
+    "reference_fix": "def clone_and_push(src: list[int], val: int) -> list[int]:\n    out = list(src)\n    out.append(val)\n    return out\n\norig = [1, 2]\nres = clone_and_push(orig, 3)\nassert orig == [1, 2] and res == [1, 2, 3]\n",
+    "bad_span": "out = src",
+    "good_span": "out = list(src)",
+    "task_oracle": {
+      "regex_required": [
+        "list\\(src\\)"
+      ],
+      "regex_forbidden": []
+    }
+  },
+  {
+    "task_id": "ret_py_08",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_08.py",
+    "focus_line": 4,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "import re\ndef extract_num(text: str) -> str:\n    m = re.search(r'id=(\\d+)', text)\n    return m.group(0) if m else ''\n\nassert extract_num('id=42') == '42'\n",
+    "reference_fix": "import re\ndef extract_num(text: str) -> str:\n    m = re.search(r'id=(\\d+)', text)\n    return m.group(1) if m else ''\n\nassert extract_num('id=42') == '42'\n",
+    "bad_span": "return m.group(0) if m else ''",
+    "good_span": "return m.group(1) if m else ''",
+    "task_oracle": {
+      "regex_required": [
+        "m\\.group\\(1\\)"
+      ],
+      "regex_forbidden": [
+        "m\\.group\\(0\\)"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_py_09",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_09.py",
+    "focus_line": 2,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def product(vals: list[int]) -> int:\n    acc = 0\n    for v in vals:\n        acc *= v\n    return acc\n\nassert product([2, 3, 4]) == 24\n",
+    "reference_fix": "def product(vals: list[int]) -> int:\n    acc = 1\n    for v in vals:\n        acc *= v\n    return acc\n\nassert product([2, 3, 4]) == 24\n",
+    "bad_span": "acc = 0",
+    "good_span": "acc = 1",
+    "task_oracle": {
+      "regex_required": [
+        "acc = 1"
+      ],
+      "regex_forbidden": [
+        "acc = 0"
+      ]
+    }
+  },
+  {
+    "task_id": "ret_py_10",
+    "track": "python_std",
+    "target_path": "src/std/ret_py_10.py",
+    "focus_line": 2,
+    "query_symbols": [],
+    "monolith_baseline_tokens": 1400,
+    "broken_code": "def in_closed_range(x: int, lo: int, hi: int) -> bool:\n    return lo < x < hi\n\nassert in_closed_range(5, 1, 5) is True\n",
+    "reference_fix": "def in_closed_range(x: int, lo: int, hi: int) -> bool:\n    return lo <= x <= hi\n\nassert in_closed_range(5, 1, 5) is True\n",
+    "bad_span": "return lo < x < hi",
+    "good_span": "return lo <= x <= hi",
+    "task_oracle": {
+      "regex_required": [
+        "lo <= x <= hi"
+      ],
+      "regex_forbidden": [
+        "lo < x < hi"
+      ]
+    }
+  }
+]

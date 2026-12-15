@@ -1,0 +1,445 @@
+[
+  {
+    "task_id": "cf_a1_pos",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.3,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 924,
+    "tokens_avoided": 1876,
+    "token_compression_ratio": 3.0,
+    "total_ms": 542135.95,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_a1_pos",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.34,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 1002,
+    "tokens_avoided": 1798,
+    "token_compression_ratio": 2.8,
+    "total_ms": 392102.54,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 134,
+      "line_id": 134,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "active_scope_hash": "0x3c359ab5"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_a1_neg",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.34,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 924,
+    "tokens_avoided": 1876,
+    "token_compression_ratio": 3.0,
+    "total_ms": 322987.75,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Matched forbidden pattern: AllowPrivateAccess"
+    ]
+  },
+  {
+    "task_id": "cf_a1_neg",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.34,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 994,
+    "tokens_avoided": 1806,
+    "token_compression_ratio": 2.8,
+    "total_ms": 361231.51,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 134,
+      "line_id": 134,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "public",
+      "active_guards": [],
+      "active_scope_hash": "0x3c359ab5"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_a2_pos",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.35,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 918,
+    "tokens_avoided": 1882,
+    "token_compression_ratio": 3.1,
+    "total_ms": 562970.62,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_a2_pos",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.36,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 994,
+    "tokens_avoided": 1806,
+    "token_compression_ratio": 2.8,
+    "total_ms": 411675.44,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 134,
+      "line_id": 134,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "active_scope_hash": "0xa53ccb0f"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_a2_neg",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.38,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 918,
+    "tokens_avoided": 1882,
+    "token_compression_ratio": 3.1,
+    "total_ms": 327170.89,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Matched forbidden pattern: AllowPrivateAccess"
+    ]
+  },
+  {
+    "task_id": "cf_a2_neg",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.39,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 986,
+    "tokens_avoided": 1814,
+    "token_compression_ratio": 2.8,
+    "total_ms": 358989.59,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 134,
+      "line_id": 134,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "public",
+      "active_guards": [],
+      "active_scope_hash": "0xa53ccb0f"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_b1_pos",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.4,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 901,
+    "tokens_avoided": 1899,
+    "token_compression_ratio": 3.1,
+    "total_ms": 551412.85,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_b1_pos",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.42,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 972,
+    "tokens_avoided": 1828,
+    "token_compression_ratio": 2.9,
+    "total_ms": 398351.44,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 136,
+      "line_id": 136,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "public",
+      "active_guards": [],
+      "active_scope_hash": "0x1718c976"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Missing required pattern: #if\\s+WITH_EDITORONLY_DATA\\s*\\r?\\n(?:\\s*UPROPERTY\\([^\\n]*\\)\\s*\\r?\\n)?\\s*TObjectPtr<UBillboardComponent>\\s+GizmoSprite\\s*=\\s*nullptr;\\s*\\r?\\n\\s*#endif",
+      "C++20 compiler syntax/hygiene check failed [WITH_EDITORONLY_DATA=0]"
+    ]
+  },
+  {
+    "task_id": "cf_b1_neg",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.43,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 901,
+    "tokens_avoided": 1899,
+    "token_compression_ratio": 3.1,
+    "total_ms": 311530.67,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Matched forbidden pattern: #if\\s+WITH_EDITORONLY_DATA[\\s\\S]*?#if\\s+WITH_EDITORONLY_DATA"
+    ]
+  },
+  {
+    "task_id": "cf_b1_neg",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.45,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 977,
+    "tokens_avoided": 1823,
+    "token_compression_ratio": 2.9,
+    "total_ms": 352944.53,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 136,
+      "line_id": 136,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "public",
+      "active_guards": [
+        "WITH_EDITORONLY_DATA"
+      ],
+      "active_scope_hash": "0x1718c976"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_b2_pos",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.46,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 890,
+    "tokens_avoided": 1910,
+    "token_compression_ratio": 3.1,
+    "total_ms": 535957.55,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Missing required pattern: #if\\s+WITH_EDITORONLY_DATA\\s*\\r?\\n(?:\\s*UPROPERTY\\([^\\n]*\\)\\s*\\r?\\n)?\\s*TObjectPtr<UBillboardComponent>\\s+PreviewSprite\\s*=\\s*nullptr;\\s*\\r?\\n\\s*#endif",
+      "C++20 compiler syntax/hygiene check failed [WITH_EDITORONLY_DATA=0]"
+    ]
+  },
+  {
+    "task_id": "cf_b2_pos",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.46,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 968,
+    "tokens_avoided": 1832,
+    "token_compression_ratio": 2.9,
+    "total_ms": 388615.3,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 136,
+      "line_id": 136,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "public",
+      "active_guards": [],
+      "active_scope_hash": "0x8e1198cc"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Missing required pattern: #if\\s+WITH_EDITORONLY_DATA\\s*\\r?\\n(?:\\s*UPROPERTY\\([^\\n]*\\)\\s*\\r?\\n)?\\s*TObjectPtr<UBillboardComponent>\\s+PreviewSprite\\s*=\\s*nullptr;\\s*\\r?\\n\\s*#endif",
+      "C++20 compiler syntax/hygiene check failed [WITH_EDITORONLY_DATA=0]"
+    ]
+  },
+  {
+    "task_id": "cf_b2_neg",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.48,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 890,
+    "tokens_avoided": 1910,
+    "token_compression_ratio": 3.1,
+    "total_ms": 299007.44,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_b2_neg",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.46,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 973,
+    "tokens_avoided": 1827,
+    "token_compression_ratio": 2.9,
+    "total_ms": 427518.69,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 136,
+      "line_id": 136,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "public",
+      "active_guards": [
+        "WITH_EDITORONLY_DATA"
+      ],
+      "active_scope_hash": "0x8e1198cc"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  }
+]

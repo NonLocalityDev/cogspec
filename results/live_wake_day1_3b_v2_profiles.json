@@ -1,0 +1,548 @@
+[
+  {
+    "task_id": "ue5_wake_01",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.37,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 662,
+    "tokens_avoided": 2138,
+    "token_compression_ratio": 4.2,
+    "total_ms": 10470.76,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_01",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.39,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 745,
+    "tokens_avoided": 2055,
+    "token_compression_ratio": 3.8,
+    "total_ms": 11613.87,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 123,
+      "line_id": 123,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "active_scope_hash": "0x38665ccc"
+    },
+    "ram_facts_read": [
+      "ue5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_02",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.41,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 657,
+    "tokens_avoided": 2143,
+    "token_compression_ratio": 4.3,
+    "total_ms": 10448.84,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_02",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.45,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 741,
+    "tokens_avoided": 2059,
+    "token_compression_ratio": 3.8,
+    "total_ms": 11073.44,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 123,
+      "line_id": 123,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "active_scope_hash": "0xa16f0d76"
+    },
+    "ram_facts_read": [
+      "ue5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_03",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.46,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 668,
+    "tokens_avoided": 2132,
+    "token_compression_ratio": 4.2,
+    "total_ms": 11239.79,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_03",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.42,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 747,
+    "tokens_avoided": 2053,
+    "token_compression_ratio": 3.7,
+    "total_ms": 12017.22,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 122,
+      "line_id": 122,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "active_scope_hash": "0xd6683de0"
+    },
+    "ram_facts_read": [
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_04",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.43,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 723,
+    "tokens_avoided": 2077,
+    "token_compression_ratio": 3.9,
+    "total_ms": 11902.35,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_04",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.45,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 805,
+    "tokens_avoided": 1995,
+    "token_compression_ratio": 3.5,
+    "total_ms": 12861.68,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 124,
+      "line_id": 124,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "active_scope_hash": "0x480ca843"
+    },
+    "ram_facts_read": [
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_05",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.45,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 705,
+    "tokens_avoided": 2095,
+    "token_compression_ratio": 4.0,
+    "total_ms": 11810.17,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e02"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_05",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 790,
+    "tokens_avoided": 2010,
+    "token_compression_ratio": 3.5,
+    "total_ms": 13025.09,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 125,
+      "line_id": 125,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "active_scope_hash": "0x3f0b98d5"
+    },
+    "ram_facts_read": [
+      "ue5_e02"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_06",
+    "arm": "A4_ablated_no_registers",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.48,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 661,
+    "tokens_avoided": 2139,
+    "token_compression_ratio": 4.2,
+    "total_ms": 10166.5,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "ue5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "ue5_wake_06",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 745,
+    "tokens_avoided": 2055,
+    "token_compression_ratio": 3.8,
+    "total_ms": 11278.52,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 123,
+      "line_id": 123,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "active_scope_hash": "0xa602c96f"
+    },
+    "ram_facts_read": [
+      "ue5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "b5_wake_01",
+    "arm": "A4_ablated_no_registers",
+    "track": "blender5_bpy",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 254,
+    "tokens_avoided": 1946,
+    "token_compression_ratio": 8.7,
+    "total_ms": 7507.9,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "b5_wake_01",
+    "arm": "A5_cog_engine",
+    "track": "blender5_bpy",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 275,
+    "tokens_avoided": 1925,
+    "token_compression_ratio": 8.0,
+    "total_ms": 7682.78,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "b5_wake_02",
+    "arm": "A4_ablated_no_registers",
+    "track": "blender5_bpy",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 260,
+    "tokens_avoided": 1940,
+    "token_compression_ratio": 8.5,
+    "total_ms": 6515.35,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "b5_wake_02",
+    "arm": "A5_cog_engine",
+    "track": "blender5_bpy",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 281,
+    "tokens_avoided": 1919,
+    "token_compression_ratio": 7.8,
+    "total_ms": 6560.15,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "b5_wake_03",
+    "arm": "A4_ablated_no_registers",
+    "track": "blender5_bpy",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 253,
+    "tokens_avoided": 1947,
+    "token_compression_ratio": 8.7,
+    "total_ms": 6186.53,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Missing required pattern: bpy\\.context\\.scene\\.render\\.resolution_x\\s*=\\s*1920"
+    ]
+  },
+  {
+    "task_id": "b5_wake_03",
+    "arm": "A5_cog_engine",
+    "track": "blender5_bpy",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 274,
+    "tokens_avoided": 1926,
+    "token_compression_ratio": 8.0,
+    "total_ms": 6192.91,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Missing required pattern: bpy\\.context\\.scene\\.render\\.resolution_x\\s*=\\s*1920"
+    ]
+  },
+  {
+    "task_id": "b5_wake_04",
+    "arm": "A4_ablated_no_registers",
+    "track": "blender5_bpy",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 253,
+    "tokens_avoided": 1947,
+    "token_compression_ratio": 8.7,
+    "total_ms": 13067.41,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Missing required pattern: bpy\\.context\\.scene\\.render\\.resolution_y\\s*=\\s*1080"
+    ]
+  },
+  {
+    "task_id": "b5_wake_04",
+    "arm": "A5_cog_engine",
+    "track": "blender5_bpy",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 274,
+    "tokens_avoided": 1926,
+    "token_compression_ratio": 8.0,
+    "total_ms": 6144.73,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Missing required pattern: bpy\\.context\\.scene\\.render\\.resolution_y\\s*=\\s*1080"
+    ]
+  },
+  {
+    "task_id": "b5_wake_05",
+    "arm": "A4_ablated_no_registers",
+    "track": "blender5_bpy",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 223,
+    "tokens_avoided": 1977,
+    "token_compression_ratio": 9.9,
+    "total_ms": 5131.78,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e04"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Matched forbidden pattern: ^\\s*[^#\\n]*use_linear_modifiers\\s*="
+    ]
+  },
+  {
+    "task_id": "b5_wake_05",
+    "arm": "A5_cog_engine",
+    "track": "blender5_bpy",
+    "passed": false,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 244,
+    "tokens_avoided": 1956,
+    "token_compression_ratio": 9.0,
+    "total_ms": 5087.91,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e04"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": [
+      "Matched forbidden pattern: ^\\s*[^#\\n]*use_linear_modifiers\\s*="
+    ]
+  },
+  {
+    "task_id": "b5_wake_06",
+    "arm": "A4_ablated_no_registers",
+    "track": "blender5_bpy",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 245,
+    "tokens_avoided": 1955,
+    "token_compression_ratio": 9.0,
+    "total_ms": 6276.12,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "b5_wake_06",
+    "arm": "A5_cog_engine",
+    "track": "blender5_bpy",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.47,
+    "monolith_baseline_tokens": 2200,
+    "engine_tokens_used": 266,
+    "tokens_avoided": 1934,
+    "token_compression_ratio": 8.3,
+    "total_ms": 6435.45,
+    "oracle_backend": "blender",
+    "registers_156b": null,
+    "ram_facts_read": [
+      "b5_e01"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  }
+]

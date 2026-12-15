@@ -1,0 +1,1656 @@
+{
+  "summary": [
+    {
+      "n_packs": 3,
+      "arm": "A2",
+      "passed": 10,
+      "total": 10,
+      "pass_pct": 100.0,
+      "delta_pp": 0.0,
+      "ue5": "5/5",
+      "blender": "3/3",
+      "pak_override": "2/2",
+      "mean_tokens": 2701.9,
+      "mean_ms": 122861.7,
+      "mount_ms": 169.39,
+      "direct_io_reads": 47,
+      "direct_io_bytes": 770048,
+      "runner_rss_mb": 28.24,
+      "vram_mb": 0.0
+    },
+    {
+      "n_packs": 3,
+      "arm": "A5",
+      "passed": 9,
+      "total": 10,
+      "pass_pct": 90.0,
+      "delta_pp": 0.0,
+      "ue5": "4/5",
+      "blender": "3/3",
+      "pak_override": "2/2",
+      "mean_tokens": 795.2,
+      "mean_ms": 40648.1,
+      "mount_ms": 169.39,
+      "direct_io_reads": 67,
+      "direct_io_bytes": 1097728,
+      "runner_rss_mb": 28.27,
+      "vram_mb": 0.0
+    },
+    {
+      "n_packs": 32,
+      "arm": "A2",
+      "passed": 9,
+      "total": 10,
+      "pass_pct": 90.0,
+      "delta_pp": -10.0,
+      "ue5": "5/5",
+      "blender": "2/3",
+      "pak_override": "2/2",
+      "mean_tokens": 2801.4,
+      "mean_ms": 120019.4,
+      "mount_ms": 971.13,
+      "direct_io_reads": 482,
+      "direct_io_bytes": 7897088,
+      "runner_rss_mb": 28.91,
+      "vram_mb": 0.0
+    },
+    {
+      "n_packs": 32,
+      "arm": "A5",
+      "passed": 9,
+      "total": 10,
+      "pass_pct": 90.0,
+      "delta_pp": 0.0,
+      "ue5": "4/5",
+      "blender": "3/3",
+      "pak_override": "2/2",
+      "mean_tokens": 795.2,
+      "mean_ms": 22916.0,
+      "mount_ms": 971.13,
+      "direct_io_reads": 502,
+      "direct_io_bytes": 8224768,
+      "runner_rss_mb": 28.96,
+      "vram_mb": 0.0
+    }
+  ],
+  "profiles": [
+    {
+      "task_id": "col_ue5_01",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 27.89,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 4996,
+      "tokens_avoided": -2196,
+      "token_compression_ratio": 0.6,
+      "total_ms": 266803.91,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_02",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.16,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 4989,
+      "tokens_avoided": -2189,
+      "token_compression_ratio": 0.6,
+      "total_ms": 194548.82,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_03",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.2,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 4994,
+      "tokens_avoided": -2194,
+      "token_compression_ratio": 0.6,
+      "total_ms": 194760.73,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_04",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.23,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 4197,
+      "tokens_avoided": -1397,
+      "token_compression_ratio": 0.7,
+      "total_ms": 180567.91,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_05",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.23,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 4157,
+      "tokens_avoided": -1357,
+      "token_compression_ratio": 0.7,
+      "total_ms": 161514.79,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_b5_01",
+      "arm": "A2_vector_rag_retries",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.23,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 470,
+      "tokens_avoided": 1730,
+      "token_compression_ratio": 4.7,
+      "total_ms": 51305.29,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_b5_02",
+      "arm": "A2_vector_rag_retries",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.23,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 471,
+      "tokens_avoided": 1729,
+      "token_compression_ratio": 4.7,
+      "total_ms": 35930.49,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_b5_03",
+      "arm": "A2_vector_rag_retries",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.23,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 443,
+      "tokens_avoided": 1757,
+      "token_compression_ratio": 5.0,
+      "total_ms": 32575.43,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_pak_01",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.24,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1152,
+      "tokens_avoided": 1648,
+      "token_compression_ratio": 2.4,
+      "total_ms": 55435.94,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "pak_override"
+    },
+    {
+      "task_id": "col_pak_02",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.24,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1150,
+      "tokens_avoided": 1650,
+      "token_compression_ratio": 2.4,
+      "total_ms": 55174.01,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "pak_override"
+    },
+    {
+      "task_id": "col_ue5_01",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.24,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1035,
+      "tokens_avoided": 1765,
+      "token_compression_ratio": 2.7,
+      "total_ms": 67694.14,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 123,
+        "line_id": 123,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "private",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x38665ccc"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_02",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": false,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.24,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1024,
+      "tokens_avoided": 1776,
+      "token_compression_ratio": 2.7,
+      "total_ms": 45875.83,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 123,
+        "line_id": 123,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "private",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0xa16f0d76"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [
+        "Missing required pattern: TObjectPtr<UAudioComponent>\\s+FoleyAudio",
+        "Matched forbidden pattern: UAudioComponent\\*\\s+FoleyAudio"
+      ],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_03",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.25,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1035,
+      "tokens_avoided": 1765,
+      "token_compression_ratio": 2.7,
+      "total_ms": 44249.97,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 123,
+        "line_id": 123,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "private",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0xa602c96f"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_04",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.25,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1081,
+      "tokens_avoided": 1719,
+      "token_compression_ratio": 2.6,
+      "total_ms": 51044.42,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 134,
+        "line_id": 134,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "private",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x3c359ab5"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_05",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.25,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1073,
+      "tokens_avoided": 1727,
+      "token_compression_ratio": 2.6,
+      "total_ms": 30385.41,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 134,
+        "line_id": 134,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "public",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x3c359ab5"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_b5_01",
+      "arm": "A5_cog_engine",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.25,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 263,
+      "tokens_avoided": 1937,
+      "token_compression_ratio": 8.4,
+      "total_ms": 40274.08,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [
+        "b5_e01"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_b5_02",
+      "arm": "A5_cog_engine",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.25,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 261,
+      "tokens_avoided": 1939,
+      "token_compression_ratio": 8.4,
+      "total_ms": 19353.9,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [
+        "b5_e01"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_b5_03",
+      "arm": "A5_cog_engine",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.25,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 241,
+      "tokens_avoided": 1959,
+      "token_compression_ratio": 9.1,
+      "total_ms": 19527.91,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [
+        "b5_e04"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_pak_01",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.26,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 973,
+      "tokens_avoided": 1827,
+      "token_compression_ratio": 2.9,
+      "total_ms": 45788.57,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 38,
+        "line_id": 38,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "public",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x8c773683"
+      },
+      "ram_facts_read": [
+        "studio_rep_override"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "pak_override"
+    },
+    {
+      "task_id": "col_pak_02",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.27,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 966,
+      "tokens_avoided": 1834,
+      "token_compression_ratio": 2.9,
+      "total_ms": 42287.0,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 38,
+        "line_id": 38,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "public",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x157e6739"
+      },
+      "ram_facts_read": [
+        "studio_soft_override"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 3,
+      "category": "pak_override"
+    },
+    {
+      "task_id": "col_ue5_01",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.88,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 5129,
+      "tokens_avoided": -2329,
+      "token_compression_ratio": 0.5,
+      "total_ms": 220111.79,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_02",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.9,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 5122,
+      "tokens_avoided": -2322,
+      "token_compression_ratio": 0.5,
+      "total_ms": 204767.6,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_03",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.9,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 5127,
+      "tokens_avoided": -2327,
+      "token_compression_ratio": 0.5,
+      "total_ms": 206445.03,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_04",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.91,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 4277,
+      "tokens_avoided": -1477,
+      "token_compression_ratio": 0.7,
+      "total_ms": 177350.13,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_05",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.91,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 4276,
+      "tokens_avoided": -1476,
+      "token_compression_ratio": 0.7,
+      "total_ms": 167008.12,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_b5_01",
+      "arm": "A2_vector_rag_retries",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.91,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 502,
+      "tokens_avoided": 1698,
+      "token_compression_ratio": 4.4,
+      "total_ms": 54924.93,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_b5_02",
+      "arm": "A2_vector_rag_retries",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.91,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 515,
+      "tokens_avoided": 1685,
+      "token_compression_ratio": 4.3,
+      "total_ms": 30846.71,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_b5_03",
+      "arm": "A2_vector_rag_retries",
+      "track": "blender5_bpy",
+      "passed": false,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.91,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 462,
+      "tokens_avoided": 1738,
+      "token_compression_ratio": 4.8,
+      "total_ms": 27143.87,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [
+        "Matched forbidden pattern: ^\\s*[^#\\n]*use_linear_modifiers\\s*="
+      ],
+      "n_packs": 32,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_pak_01",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.91,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1317,
+      "tokens_avoided": 1483,
+      "token_compression_ratio": 2.1,
+      "total_ms": 58165.39,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "pak_override"
+    },
+    {
+      "task_id": "col_pak_02",
+      "arm": "A2_vector_rag_retries",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.91,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1287,
+      "tokens_avoided": 1513,
+      "token_compression_ratio": 2.2,
+      "total_ms": 53430.12,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": null,
+      "ram_facts_read": [],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "pak_override"
+    },
+    {
+      "task_id": "col_ue5_01",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.92,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1035,
+      "tokens_avoided": 1765,
+      "token_compression_ratio": 2.7,
+      "total_ms": 43880.72,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 123,
+        "line_id": 123,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "private",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x38665ccc"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_02",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": false,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.93,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1024,
+      "tokens_avoided": 1776,
+      "token_compression_ratio": 2.7,
+      "total_ms": 42019.65,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 123,
+        "line_id": 123,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "private",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0xa16f0d76"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [
+        "Missing required pattern: TObjectPtr<UAudioComponent>\\s+FoleyAudio",
+        "Matched forbidden pattern: UAudioComponent\\*\\s+FoleyAudio"
+      ],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_03",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.93,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1035,
+      "tokens_avoided": 1765,
+      "token_compression_ratio": 2.7,
+      "total_ms": 9782.21,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 123,
+        "line_id": 123,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "private",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0xa602c96f"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_04",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.93,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1081,
+      "tokens_avoided": 1719,
+      "token_compression_ratio": 2.6,
+      "total_ms": 32684.76,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 134,
+        "line_id": 134,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "private",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x3c359ab5"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_ue5_05",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.94,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 1073,
+      "tokens_avoided": 1727,
+      "token_compression_ratio": 2.6,
+      "total_ms": 30246.79,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 134,
+        "line_id": 134,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "public",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x3c359ab5"
+      },
+      "ram_facts_read": [
+        "ue5_e01",
+        "ue5_e02",
+        "ue5_e03"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "ue5"
+    },
+    {
+      "task_id": "col_b5_01",
+      "arm": "A5_cog_engine",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.94,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 263,
+      "tokens_avoided": 1937,
+      "token_compression_ratio": 8.4,
+      "total_ms": 22487.22,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [
+        "b5_e01"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_b5_02",
+      "arm": "A5_cog_engine",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.94,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 261,
+      "tokens_avoided": 1939,
+      "token_compression_ratio": 8.4,
+      "total_ms": 18806.14,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [
+        "b5_e01"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_b5_03",
+      "arm": "A5_cog_engine",
+      "track": "blender5_bpy",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.94,
+      "monolith_baseline_tokens": 2200,
+      "engine_tokens_used": 241,
+      "tokens_avoided": 1959,
+      "token_compression_ratio": 9.1,
+      "total_ms": 10638.51,
+      "oracle_backend": "blender",
+      "registers_156b": null,
+      "ram_facts_read": [
+        "b5_e04"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "blender"
+    },
+    {
+      "task_id": "col_pak_01",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.95,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 973,
+      "tokens_avoided": 1827,
+      "token_compression_ratio": 2.9,
+      "total_ms": 10418.55,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 38,
+        "line_id": 38,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "public",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x8c773683"
+      },
+      "ram_facts_read": [
+        "studio_rep_override"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "pak_override"
+    },
+    {
+      "task_id": "col_pak_02",
+      "arm": "A5_cog_engine",
+      "track": "cpp_ue5",
+      "passed": true,
+      "vram_resident_mb": 0.0,
+      "host_ram_rss_mb": 28.96,
+      "monolith_baseline_tokens": 2800,
+      "engine_tokens_used": 966,
+      "tokens_avoided": 1834,
+      "token_compression_ratio": 2.9,
+      "total_ms": 8195.76,
+      "oracle_backend": "msvc_cl",
+      "registers_156b": {
+        "frame_bytes": 156,
+        "step_counter": 38,
+        "line_id": 38,
+        "brace_depth": 1,
+        "paren_depth": 0,
+        "access_mode": "public",
+        "active_guards": [],
+        "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+        "active_scope_hash": "0x157e6739"
+      },
+      "ram_facts_read": [
+        "studio_soft_override"
+      ],
+      "crystallized_rules_fired": [],
+      "oracle_reasons": [],
+      "n_packs": 32,
+      "category": "pak_override"
+    }
+  ],
+  "replies": [
+    {
+      "task_id": "col_ue5_01",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    USkeletalMeshComponent* CharacterMesh = nullptr;\n>>>GOOD\n    TObjectPtr<USkeletalMeshComponent> CharacterMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "USkeletalMeshComponent* CharacterMesh = nullptr;",
+        "TObjectPtr<USkeletalMeshComponent> CharacterMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 4960,
+      "completion_tokens": 36
+    },
+    {
+      "task_id": "col_ue5_02",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UAudioComponent* FoleyAudio = nullptr;\n>>>GOOD\n    TObjectPtr<UAudioComponent> FoleyAudio = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UAudioComponent* FoleyAudio = nullptr;",
+        "TObjectPtr<UAudioComponent> FoleyAudio = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 4956,
+      "completion_tokens": 33
+    },
+    {
+      "task_id": "col_ue5_03",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UStaticMeshComponent* SightMesh = nullptr;\n>>>GOOD\n    TObjectPtr<UStaticMeshComponent> SightMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UStaticMeshComponent* SightMesh = nullptr;",
+        "TObjectPtr<UStaticMeshComponent> SightMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 4959,
+      "completion_tokens": 35
+    },
+    {
+      "task_id": "col_ue5_04",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;\n>>>GOOD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\", meta=(AllowPrivateAccess=\"true\"))\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;",
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\", meta=(AllowPrivateAccess=\"true\"))\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 4130,
+      "completion_tokens": 67
+    },
+    {
+      "task_id": "col_ue5_05",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UStaticMeshComponent* ReticleMesh = nullptr;\n>>>GOOD\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UStaticMeshComponent* ReticleMesh = nullptr;",
+        "TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 4120,
+      "completion_tokens": 37
+    },
+    {
+      "task_id": "col_b5_01",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\nbpy.context.scene['cycles']['adaptive_threshold'] = 0.01\n>>>GOOD\nbpy.context.scene.cycles.adaptive_threshold = 0.01\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "bpy.context.scene['cycles']['adaptive_threshold'] = 0.01",
+        "bpy.context.scene.cycles.adaptive_threshold = 0.01"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 428,
+      "completion_tokens": 42
+    },
+    {
+      "task_id": "col_b5_02",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    bpy.context.scene['render']['resolution_x'] = 1920\n>>>GOOD\n    bpy.context.scene.render.resolution_x = 1920\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "bpy.context.scene['render']['resolution_x'] = 1920",
+        "bpy.context.scene.render.resolution_x = 1920"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 431,
+      "completion_tokens": 40
+    },
+    {
+      "task_id": "col_b5_03",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    strip.use_linear_modifiers = False\n>>>GOOD\n    # strip.use_linear_modifiers removed in Blender 5.3\n    pass\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "strip.use_linear_modifiers = False",
+        "# strip.use_linear_modifiers removed in Blender 5.3\n    pass"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 407,
+      "completion_tokens": 36
+    },
+    {
+      "task_id": "col_pak_01",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UPROPERTY(Replicated)\n>>>GOOD\n    UPROPERTY(ReplicatedUsing=OnRep_State)\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(Replicated)",
+        "UPROPERTY(ReplicatedUsing=OnRep_State)"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 1122,
+      "completion_tokens": 30
+    },
+    {
+      "task_id": "col_pak_02",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    TObjectPtr<UDataAsset> WeaponTuning = nullptr;\n>>>GOOD\n    TSoftObjectPtr<UDataAsset> WeaponTuning = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "TObjectPtr<UDataAsset> WeaponTuning = nullptr;",
+        "TSoftObjectPtr<UDataAsset> WeaponTuning = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 1111,
+      "completion_tokens": 39
+    },
+    {
+      "task_id": "col_ue5_01",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    USkeletalMeshComponent* CharacterMesh = nullptr;\n>>>GOOD\n    UPROPERTY()\n    TObjectPtr<USkeletalMeshComponent> CharacterMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "USkeletalMeshComponent* CharacterMesh = nullptr;",
+        "UPROPERTY()\n    TObjectPtr<USkeletalMeshComponent> CharacterMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 994,
+      "completion_tokens": 41
+    },
+    {
+      "task_id": "col_ue5_02",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    UAudioComponent* FoleyAudio = nullptr;\n>>>GOOD\n    UAudioComponent* FoleyAudio = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UAudioComponent* FoleyAudio = nullptr;",
+        "UAudioComponent* FoleyAudio = nullptr;"
+      ],
+      "passed": false,
+      "oracle_reasons": [
+        "Missing required pattern: TObjectPtr<UAudioComponent>\\s+FoleyAudio",
+        "Matched forbidden pattern: UAudioComponent\\*\\s+FoleyAudio"
+      ],
+      "prompt_tokens": 993,
+      "completion_tokens": 31
+    },
+    {
+      "task_id": "col_ue5_03",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    UStaticMeshComponent* SightMesh = nullptr;\n>>>GOOD\n    UPROPERTY()\n    TObjectPtr<UStaticMeshComponent> SightMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UStaticMeshComponent* SightMesh = nullptr;",
+        "UPROPERTY()\n    TObjectPtr<UStaticMeshComponent> SightMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 995,
+      "completion_tokens": 40
+    },
+    {
+      "task_id": "col_ue5_04",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;\n>>>GOOD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\", meta=(AllowPrivateAccess=\"true\"))\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;",
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\", meta=(AllowPrivateAccess=\"true\"))\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 1014,
+      "completion_tokens": 67
+    },
+    {
+      "task_id": "col_ue5_05",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;\n>>>GOOD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;",
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 1014,
+      "completion_tokens": 59
+    },
+    {
+      "task_id": "col_b5_01",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\nbpy.context.scene['cycles']['adaptive_threshold'] = 0.01\n>>>GOOD\nbpy.context.scene.cycles.adaptive_threshold = 0.01\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "bpy.context.scene['cycles']['adaptive_threshold'] = 0.01",
+        "bpy.context.scene.cycles.adaptive_threshold = 0.01"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 221,
+      "completion_tokens": 42
+    },
+    {
+      "task_id": "col_b5_02",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\nbpy.context.scene['render']['resolution_x'] = 1920\n>>>GOOD\nbpy.context.scene.render.resolution_x = 1920\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "bpy.context.scene['render']['resolution_x'] = 1920",
+        "bpy.context.scene.render.resolution_x = 1920"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 221,
+      "completion_tokens": 40
+    },
+    {
+      "task_id": "col_b5_03",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\nstrip.use_linear_modifiers = False\n>>>GOOD\n# Blender 5.3 removed strip.use_linear_modifiers; no replacement needed\n>>>END",
+      "patch_error": null,
+      "span_pair": [
+        "strip.use_linear_modifiers = False",
+        "# Blender 5.3 removed strip.use_linear_modifiers; no replacement needed"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 207,
+      "completion_tokens": 34
+    },
+    {
+      "task_id": "col_pak_01",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n\tUPROPERTY(Replicated)\n\tint32 NetAmmo = 30;\n>>>GOOD\n\tUPROPERTY(ReplicatedUsing=OnRep_State)\n\tint32 NetAmmo = 30;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(Replicated)\nint32 NetAmmo = 30;",
+        "UPROPERTY(ReplicatedUsing=OnRep_State)\nint32 NetAmmo = 30;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 923,
+      "completion_tokens": 50
+    },
+    {
+      "task_id": "col_pak_02",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    TObjectPtr<UDataAsset> WeaponTuning = nullptr;\n>>>GOOD\n    TSoftObjectPtr<UDataAsset> WeaponTuning = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "TObjectPtr<UDataAsset> WeaponTuning = nullptr;",
+        "TSoftObjectPtr<UDataAsset> WeaponTuning = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 927,
+      "completion_tokens": 39
+    },
+    {
+      "task_id": "col_ue5_01",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    USkeletalMeshComponent* CharacterMesh = nullptr;\n>>>GOOD\n    TObjectPtr<USkeletalMeshComponent> CharacterMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "USkeletalMeshComponent* CharacterMesh = nullptr;",
+        "TObjectPtr<USkeletalMeshComponent> CharacterMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 5093,
+      "completion_tokens": 36
+    },
+    {
+      "task_id": "col_ue5_02",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UAudioComponent* FoleyAudio = nullptr;\n>>>GOOD\n    TObjectPtr<UAudioComponent> FoleyAudio = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UAudioComponent* FoleyAudio = nullptr;",
+        "TObjectPtr<UAudioComponent> FoleyAudio = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 5089,
+      "completion_tokens": 33
+    },
+    {
+      "task_id": "col_ue5_03",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UStaticMeshComponent* SightMesh = nullptr;\n>>>GOOD\n    TObjectPtr<UStaticMeshComponent> SightMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UStaticMeshComponent* SightMesh = nullptr;",
+        "TObjectPtr<UStaticMeshComponent> SightMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 5092,
+      "completion_tokens": 35
+    },
+    {
+      "task_id": "col_ue5_04",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;\n>>>GOOD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\", meta=(AllowPrivateAccess=\"true\"))\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;",
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\", meta=(AllowPrivateAccess=\"true\"))\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 4210,
+      "completion_tokens": 67
+    },
+    {
+      "task_id": "col_ue5_05",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UStaticMeshComponent* ReticleMesh = nullptr;\n>>>GOOD\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UStaticMeshComponent* ReticleMesh = nullptr;",
+        "TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 4239,
+      "completion_tokens": 37
+    },
+    {
+      "task_id": "col_b5_01",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    bpy.context.scene['cycles']['adaptive_threshold'] = 0.01\n>>>GOOD\n    bpy.context.scene.cycles.adaptive_threshold = 0.01\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "bpy.context.scene['cycles']['adaptive_threshold'] = 0.01",
+        "bpy.context.scene.cycles.adaptive_threshold = 0.01"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 460,
+      "completion_tokens": 42
+    },
+    {
+      "task_id": "col_b5_02",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    bpy.context.scene['render']['resolution_x'] = 1920\n>>>GOOD\n    bpy.context.scene.render.resolution_x = 1920\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "bpy.context.scene['render']['resolution_x'] = 1920",
+        "bpy.context.scene.render.resolution_x = 1920"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 475,
+      "completion_tokens": 40
+    },
+    {
+      "task_id": "col_b5_03",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    strip.use_linear_modifiers = False\n>>>GOOD\n    strip.use_linear_modifiers = True\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "strip.use_linear_modifiers = False",
+        "strip.use_linear_modifiers = True"
+      ],
+      "passed": false,
+      "oracle_reasons": [
+        "Matched forbidden pattern: ^\\s*[^#\\n]*use_linear_modifiers\\s*="
+      ],
+      "prompt_tokens": 435,
+      "completion_tokens": 27
+    },
+    {
+      "task_id": "col_pak_01",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    UPROPERTY(Replicated)\n    int32 NetAmmo = 30;\n>>>GOOD\n    UPROPERTY(ReplicatedUsing = OnRep_State)\n    int32 NetAmmo = 30;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(Replicated)\n    int32 NetAmmo = 30;",
+        "UPROPERTY(ReplicatedUsing = OnRep_State)\n    int32 NetAmmo = 30;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 1261,
+      "completion_tokens": 56
+    },
+    {
+      "task_id": "col_pak_02",
+      "arm": "A2_vector_rag_retries",
+      "raw_reply": "<<<BAD\n    TObjectPtr<UDataAsset> WeaponTuning = nullptr;\n>>>GOOD\n    TSoftObjectPtr<UDataAsset> WeaponTuning = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "TObjectPtr<UDataAsset> WeaponTuning = nullptr;",
+        "TSoftObjectPtr<UDataAsset> WeaponTuning = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 1248,
+      "completion_tokens": 39
+    },
+    {
+      "task_id": "col_ue5_01",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    USkeletalMeshComponent* CharacterMesh = nullptr;\n>>>GOOD\n    UPROPERTY()\n    TObjectPtr<USkeletalMeshComponent> CharacterMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "USkeletalMeshComponent* CharacterMesh = nullptr;",
+        "UPROPERTY()\n    TObjectPtr<USkeletalMeshComponent> CharacterMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 994,
+      "completion_tokens": 41
+    },
+    {
+      "task_id": "col_ue5_02",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    UAudioComponent* FoleyAudio = nullptr;\n>>>GOOD\n    UAudioComponent* FoleyAudio = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UAudioComponent* FoleyAudio = nullptr;",
+        "UAudioComponent* FoleyAudio = nullptr;"
+      ],
+      "passed": false,
+      "oracle_reasons": [
+        "Missing required pattern: TObjectPtr<UAudioComponent>\\s+FoleyAudio",
+        "Matched forbidden pattern: UAudioComponent\\*\\s+FoleyAudio"
+      ],
+      "prompt_tokens": 993,
+      "completion_tokens": 31
+    },
+    {
+      "task_id": "col_ue5_03",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    UStaticMeshComponent* SightMesh = nullptr;\n>>>GOOD\n    UPROPERTY()\n    TObjectPtr<UStaticMeshComponent> SightMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UStaticMeshComponent* SightMesh = nullptr;",
+        "UPROPERTY()\n    TObjectPtr<UStaticMeshComponent> SightMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 995,
+      "completion_tokens": 40
+    },
+    {
+      "task_id": "col_ue5_04",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;\n>>>GOOD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\", meta=(AllowPrivateAccess=\"true\"))\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;",
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\", meta=(AllowPrivateAccess=\"true\"))\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 1014,
+      "completion_tokens": 67
+    },
+    {
+      "task_id": "col_ue5_05",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;\n>>>GOOD\n    UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    UStaticMeshComponent* ReticleMesh = nullptr;",
+        "UPROPERTY(BlueprintReadOnly, Category=\"HUD\")\n    TObjectPtr<UStaticMeshComponent> ReticleMesh = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 1014,
+      "completion_tokens": 59
+    },
+    {
+      "task_id": "col_b5_01",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\nbpy.context.scene['cycles']['adaptive_threshold'] = 0.01\n>>>GOOD\nbpy.context.scene.cycles.adaptive_threshold = 0.01\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "bpy.context.scene['cycles']['adaptive_threshold'] = 0.01",
+        "bpy.context.scene.cycles.adaptive_threshold = 0.01"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 221,
+      "completion_tokens": 42
+    },
+    {
+      "task_id": "col_b5_02",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\nbpy.context.scene['render']['resolution_x'] = 1920\n>>>GOOD\nbpy.context.scene.render.resolution_x = 1920\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "bpy.context.scene['render']['resolution_x'] = 1920",
+        "bpy.context.scene.render.resolution_x = 1920"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 221,
+      "completion_tokens": 40
+    },
+    {
+      "task_id": "col_b5_03",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\nstrip.use_linear_modifiers = False\n>>>GOOD\n# Blender 5.3 removed strip.use_linear_modifiers; no replacement needed\n>>>END",
+      "patch_error": null,
+      "span_pair": [
+        "strip.use_linear_modifiers = False",
+        "# Blender 5.3 removed strip.use_linear_modifiers; no replacement needed"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 207,
+      "completion_tokens": 34
+    },
+    {
+      "task_id": "col_pak_01",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n\tUPROPERTY(Replicated)\n\tint32 NetAmmo = 30;\n>>>GOOD\n\tUPROPERTY(ReplicatedUsing=OnRep_State)\n\tint32 NetAmmo = 30;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "UPROPERTY(Replicated)\nint32 NetAmmo = 30;",
+        "UPROPERTY(ReplicatedUsing=OnRep_State)\nint32 NetAmmo = 30;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 923,
+      "completion_tokens": 50
+    },
+    {
+      "task_id": "col_pak_02",
+      "arm": "A5_cog_engine",
+      "raw_reply": "<<<BAD\n    TObjectPtr<UDataAsset> WeaponTuning = nullptr;\n>>>GOOD\n    TSoftObjectPtr<UDataAsset> WeaponTuning = nullptr;\n<<<END",
+      "patch_error": null,
+      "span_pair": [
+        "TObjectPtr<UDataAsset> WeaponTuning = nullptr;",
+        "TSoftObjectPtr<UDataAsset> WeaponTuning = nullptr;"
+      ],
+      "passed": true,
+      "oracle_reasons": [],
+      "prompt_tokens": 927,
+      "completion_tokens": 39
+    }
+  ]
+}

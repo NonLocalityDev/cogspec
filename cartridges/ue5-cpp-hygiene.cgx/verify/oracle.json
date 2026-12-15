@@ -1,0 +1,9 @@
+{
+  "regex_required": [
+    "TObjectPtr<UStaticMeshComponent>\\s+WeaponMesh",
+    "AllowPrivateAccess"
+  ],
+  "regex_forbidden": [
+    "\\bUStaticMeshComponent\\*\\s+WeaponMesh\\b"
+  ]
+}

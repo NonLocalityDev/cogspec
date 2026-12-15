@@ -1,0 +1,53 @@
+{
+  "spec_version": "cogspec/2.0",
+  "mcp_protocol_version": "2026-07-28",
+  "vram_mb": 0.0,
+  "index_stats": {
+    "files_indexed": 5,
+    "reindexed": 5,
+    "skipped": 0,
+    "defines": 13,
+    "references": 6,
+    "transforms": 0
+  },
+  "uasset_lens": {
+    "max_ms": 0.09,
+    "mutated_bytes": 0,
+    "closure_ratio": 1.0
+  },
+  "hop0_cpp_tx": {
+    "committed": true,
+    "blast_radius_hop": 0
+  },
+  "unredirected_rename_blocked": true,
+  "redirected_multifile_tx": {
+    "committed": true,
+    "oracle_backend": "msvc_cl",
+    "downstream": [
+      "Content/Maps/Level01.uasset"
+    ]
+  },
+  "blender_oracle_backend": "blender",
+  "sleep_v2_sludge_rejected": true,
+  "sleep_v2_promotion": {
+    "rejected_sludge": 0,
+    "held_nursery": 0,
+    "promoted_invariants": 1,
+    "promoted_templates": 0,
+    "false_positive_blocks": 0,
+    "subsumed_count": 0,
+    "bytes_before": 215,
+    "bytes_after": 215
+  },
+  "epoch_quarantine": {
+    "epoch_changed": true,
+    "old_epoch_crc": 1,
+    "new_epoch_crc": 2,
+    "kept": 0,
+    "quarantined": 1,
+    "quarantined_ids": [
+      "cryst2_380b91f7a7"
+    ]
+  },
+  "cog_frame_bytes": 192
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "task_id": "ue5_wake_01",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.78,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 1011,
+    "tokens_avoided": 1789,
+    "token_compression_ratio": 2.8,
+    "total_ms": 36706.03,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 123,
+      "line_id": 123,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+      "active_scope_hash": "0x38665ccc"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_a1_pos",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.78,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 1057,
+    "tokens_avoided": 1743,
+    "token_compression_ratio": 2.6,
+    "total_ms": 41288.72,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 134,
+      "line_id": 134,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "private",
+      "active_guards": [],
+      "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+      "active_scope_hash": "0x3c359ab5"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  },
+  {
+    "task_id": "cf_a1_neg",
+    "arm": "A5_cog_engine",
+    "track": "cpp_ue5",
+    "passed": true,
+    "vram_resident_mb": 0.0,
+    "host_ram_rss_mb": 26.78,
+    "monolith_baseline_tokens": 2800,
+    "engine_tokens_used": 1049,
+    "tokens_avoided": 1751,
+    "token_compression_ratio": 2.7,
+    "total_ms": 22990.59,
+    "oracle_backend": "msvc_cl",
+    "registers_156b": {
+      "frame_bytes": 156,
+      "step_counter": 134,
+      "line_id": 134,
+      "brace_depth": 1,
+      "paren_depth": 0,
+      "access_mode": "public",
+      "active_guards": [],
+      "editoronly_data_scope": "UNGUARDED_SHIPPING_RUNTIME",
+      "active_scope_hash": "0x3c359ab5"
+    },
+    "ram_facts_read": [
+      "ue5_e01",
+      "ue5_e02",
+      "ue5_e03"
+    ],
+    "crystallized_rules_fired": [],
+    "oracle_reasons": []
+  }
+]

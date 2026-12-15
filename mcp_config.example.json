@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "cogspec": {
+      "command": "python",
+      "args": ["-m", "cogspec.mcp_server"],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "CUDA_VISIBLE_DEVICES": ""
+      }
+    }
+  }
+}

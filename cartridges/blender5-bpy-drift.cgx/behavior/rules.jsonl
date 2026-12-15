@@ -1,0 +1,3 @@
+{"rule_id": "b5_r01_cycles_attr", "mode": "exact_replace", "pattern_bad": "bpy.context.scene['cycles']['samples'] = 64", "pattern_good": "bpy.context.scene.cycles.samples = 64", "source": "blender_5_0_python_release_notes"}
+{"rule_id": "b5_r02_bgl_to_gpu", "mode": "exact_replace", "pattern_bad": "import bgl", "pattern_good": "import gpu", "source": "blender_5_0_python_release_notes"}
+{"rule_id": "b5_r03_strip_linear_mod", "mode": "exact_replace", "pattern_bad": "strip.use_linear_modifiers = True", "pattern_good": "pass  # Blender 5.3 converts strip color space on demand", "source": "blender_5_3_python_release_notes"}

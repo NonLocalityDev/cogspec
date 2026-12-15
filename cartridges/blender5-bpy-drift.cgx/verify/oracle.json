@@ -1,0 +1,11 @@
+{
+  "regex_required": [
+    "bpy\\.context\\.scene\\.cycles\\.samples\\s*=\\s*64",
+    "import gpu"
+  ],
+  "regex_forbidden": [
+    "\\bimport\\s+bgl\\b",
+    "scene\\['cycles'\\]",
+    "use_linear_modifiers"
+  ]
+}
