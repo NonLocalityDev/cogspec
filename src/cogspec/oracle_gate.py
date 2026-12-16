@@ -130,11 +130,14 @@ def run_clang_syntax_oracle(
         src = Path(tmp) / "candidate.hpp"
         src.write_text(cpp_code, encoding="utf-8")
         if clang:
-            cmd = [clang, "-std=c++20", "-fsyntax-only", "-Wall", "-Werror", "-x", "c++-header", str(src)]
+            driver = Path(tmp) / "driver.cpp"
+            driver.write_text('#include "candidate.hpp"\n', encoding="utf-8")
+            cmd = [clang, "-std=c++20", "-fsyntax-only", "-Wall", "-Werror", "-I", str(tmp)]
             for d in defines or []:
                 cmd.extend([f"-D{d}"])
             for inc in include_dirs or []:
                 cmd.extend(["-I", str(inc)])
+            cmd.append(str(driver))
             backend = "clang++"
         else:
             assert msvc is not None
