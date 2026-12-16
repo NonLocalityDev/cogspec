@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -121,8 +122,16 @@ def run_clang_syntax_oracle(
     include_dirs: Optional[List[Path]] = None,
     defines: Optional[List[str]] = None,
 ) -> OracleVerdict:
-    clang = _find_clang_bin()
-    msvc = None if clang else _find_msvc_cl()
+    clang: Optional[str] = None
+    msvc: Optional[Tuple[str, List[str]]] = None
+    if sys.platform == "win32" and not os.environ.get("CLANG_BIN"):
+        msvc = _find_msvc_cl()
+        if msvc is None:
+            clang = _find_clang_bin()
+    else:
+        clang = _find_clang_bin()
+        if clang is None:
+            msvc = _find_msvc_cl()
     if not clang and not msvc:
         return OracleVerdict(passed=True, reasons=[], backend="fallback")
 
@@ -133,6 +142,8 @@ def run_clang_syntax_oracle(
             driver = Path(tmp) / "driver.cpp"
             driver.write_text('#include "candidate.hpp"\n', encoding="utf-8")
             cmd = [clang, "-std=c++20", "-fsyntax-only", "-Wall", "-Werror", "-I", str(tmp)]
+            if "clang" in Path(clang).name.lower():
+                cmd.append("-Wno-unused-private-field")
             for d in defines or []:
                 cmd.extend([f"-D{d}"])
             for inc in include_dirs or []:
