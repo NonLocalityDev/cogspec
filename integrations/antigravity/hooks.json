@@ -1,0 +1,46 @@
+{
+  "cogspec-memory-prefetch": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python -m cogspec.agy_hooks --hook PreInvocation",
+        "timeout": 10
+      }
+    ]
+  },
+  "cogspec-oracle-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -m cogspec.agy_hooks --hook PreToolUse",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -m cogspec.agy_hooks --hook PostToolUse",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "cogspec-forgetting-guard": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python -m cogspec.agy_hooks --hook Stop",
+        "timeout": 10
+      }
+    ]
+  }
+}

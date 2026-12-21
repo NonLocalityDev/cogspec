@@ -106,8 +106,14 @@ pip install -e .
 
 ### Mounting `cog-mcp` (`MCP 2026-07-28`)
 
-See [`mcp_config.example.json`](mcp_config.example.json). Exposes five deterministic `stdio` tools with strict JSON `outputSchema` and `structuredContent`:
-`cog.index_workspace`, `cog.walk_chain`, `cog.inspect_span`, `cog.apply_verified_tx`, `cog.sleep_crystallize`.
+See [`mcp_config.example.json`](mcp_config.example.json). Exposes six deterministic `stdio` tools with strict JSON `outputSchema` and `structuredContent`:
+`cog.index_workspace`, `cog.walk_chain`, `cog.inspect_span`, `cog.apply_verified_tx`, `cog.sleep_crystallize`, and **`cog.lookup`**.
+
+### v2.1 Additions: Zero-Dep SQLite Auto-Index, Batched `cog.lookup`, & Antigravity Hooks
+
+- **Local SQLite `auto_index` (`src/cogspec/auto_index.py`):** Pure-stdlib incremental (`mtime`) SQLite (`WAL`) index for C/C++ headers, Python/GDScript/Luau/Slang/shader files, Markdown `##`/`###` sections (`docs/`), and optional Blueprint metadata (`upsert_blueprints` preserves deep `detail` on shallow re-dumps). Stores databases under `~/.cache/cogspec/index/` (override with `COGSPEC_INDEX_DIR`), keeping workspaces clean.
+- **Batched `cog.lookup` (`src/cogspec/mcp_server.py`):** Fetch cartridge entries (`.cgx`/`.cog`), SQLite `auto_index` hits, and `CogFrame192` line scopes in a single call, wrapped inside `<COG_DATA_FENCE trust="data-only">` with basic prompt-injection filtering.
+- **Portable Antigravity Plugin (`integrations/antigravity/`):** Drop-in plugin template (`plugin.json`, `mcp_config.json`, `hooks.json`, `skills/`, `rules/`) powered by `cogspec.agy_hooks` (`cog-hooks`): catalog + strict-identifier prefetch, multi-root `.cog/registers.json`, scratch/empty-workspace no-op, optional declarative `.cog/oracle_rules.json`, and background-build-safe `[CogSpec ForgettingGuard]`.
 
 ---
 
@@ -118,9 +124,10 @@ See [`mcp_config.example.json`](mcp_config.example.json). Exposes five determini
 ├── .agents/                  # Clean-room scientific firewall & skill workflows
 ├── .github/workflows/ci.yml  # Cross-platform Ubuntu + Windows CI
 ├── cartridges/               # Clean-room .cgx source cartridges (UE5 C++20, Blender 5.x)
+├── integrations/antigravity/ # Portable Antigravity plugin template (MCP + lifecycle hooks)
 ├── results/                  # Curated empirical benchmark receipts (JSON + summary)
 ├── scripts/                  # Benchmark generators, CPU server helpers, v2.0 verifier
-├── src/cogspec/              # Core microkernel, GRAPH_CSR, tx_staging, sleep_v2, cog-mcp
+├── src/cogspec/              # Core microkernel, GRAPH_CSR, auto_index, tx_staging, sleep_v2, cog-mcp, agy_hooks
 ├── tasks/                    # Canary, Wake, Counterfactual Scope, and Pillar-4 task manifests
 ├── tests/                    # Zero-dependency unittest suite (20/20 tests)
 ├── viewer/                   # Single-file HTML FrameProfile Inspector

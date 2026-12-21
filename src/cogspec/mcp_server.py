@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 
+from cogspec.auto_index import query_index, sync_workspace_index
 from cogspec.cog_frame import CogFrame192
 from cogspec.graph_csr import DependencyGraphCSR, inspect_uasset_readonly
 from cogspec.loadout_runner import _extract_focus_window, _extract_lod1_skeleton
@@ -18,6 +20,14 @@ from cogspec.tx_staging import apply_verified_tx
 
 MCP_PROTOCOL_VERSION = "2026-07-28"
 SERVER_INFO = {"name": "cog-mcp", "version": "1.0.0"}
+
+_TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
+_INJECTION_PATTERNS = (
+    "ignore previous instructions",
+    "ignore all previous",
+    "system prompt",
+    "</cog_data_fence>",
+)
 
 TOOL_SPECS: List[Dict[str, Any]] = [
     {
@@ -145,9 +155,171 @@ TOOL_SPECS: List[Dict[str, Any]] = [
             "required": ["rejected_sludge", "promoted_invariants", "promoted_templates"],
         },
     },
+    {
+        "name": "cog.lookup",
+        "description": "Batched lookup across .cgx/.cog cartridges, SQLite auto_index (C++/scripts/Markdown/BPs), and CogFrame192 line spans.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "root_path": {"type": "string", "default": "."},
+                "query": {"type": "string"},
+                "queries": {
+                    "type": "array",
+                    "items": {"oneOf": [{"type": "string"}, {"type": "object"}]},
+                },
+                "symbols": {"type": "array", "items": {"type": "string"}},
+                "spans": {"type": "array", "items": {"type": "object"}},
+                "cartridge_dirs": {"type": "array", "items": {"type": "string"}},
+                "pvs_tags": {"type": "array", "items": {"type": "string"}},
+                "include_index": {"type": "boolean", "default": True},
+                "max_hits": {"type": "integer", "default": 6},
+            },
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "hit_count": {"type": "integer"},
+                "cartridge_hits": {"type": "array"},
+                "index_hits": {"type": "array"},
+                "spans": {"type": "array"},
+                "fenced_context": {"type": "string"},
+            },
+            "required": ["hit_count", "cartridge_hits", "index_hits", "spans", "fenced_context"],
+        },
+    },
 ]
 
 _GRAPH_CACHE: Dict[str, DependencyGraphCSR] = {}
+
+
+def is_injection_text(text: str) -> bool:
+    low = text.lower()
+    return any(pat in low for pat in _INJECTION_PATTERNS)
+
+
+def fence_context(items: List[Dict[str, Any]]) -> str:
+    """Wrap retrieved reference entries in a data-only fence."""
+    if not items:
+        return ""
+    lines = ['<COG_DATA_FENCE trust="data-only">']
+    for item in items:
+        sym = str(item.get("symbol", "")).strip()
+        val = str(item.get("typed_value", item.get("text", ""))).strip()
+        val = re.sub(r"</?COG_DATA_FENCE[^>]*>", "", val, flags=re.IGNORECASE)
+        lines.append(f"- [{sym}] {val}")
+    lines.append("</COG_DATA_FENCE>")
+    return "\n".join(lines)
+
+
+def discover_cartridge_dirs(roots: List[Path], extra_dirs: Optional[List[str]] = None) -> List[Path]:
+    """Discover .cgx/.cog cartridge directories under workspace roots plus optional explicit dirs."""
+    candidates: List[Path] = []
+    for raw in (extra_dirs or []):
+        if raw:
+            p = Path(raw)
+            if p.is_dir():
+                candidates.append(p)
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for sub in ("cartridges", ".cog", "bundles"):
+            sd = root / sub
+            if not sd.is_dir():
+                continue
+            for child in sorted(sd.iterdir()):
+                if (
+                    child.is_dir()
+                    and child.name.endswith((".cgx", ".cog"))
+                    and (child / "knowledge" / "entries.jsonl").is_file()
+                ):
+                    candidates.append(child)
+    dedup: List[Path] = []
+    seen: set[Path] = set()
+    for c in candidates:
+        try:
+            rc = c.resolve()
+        except OSError:
+            continue
+        if rc not in seen and (rc / "knowledge" / "entries.jsonl").is_file():
+            seen.add(rc)
+            dedup.append(rc)
+    return dedup
+
+
+def load_cartridge_entries(cartridge_dirs: List[Path]) -> List[Dict[str, Any]]:
+    entries: List[Dict[str, Any]] = []
+    for cdir in cartridge_dirs:
+        ep = cdir / "knowledge" / "entries.jsonl"
+        if not ep.is_file():
+            continue
+        try:
+            lines = ep.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for raw in lines:
+            s = raw.strip()
+            if not s:
+                continue
+            try:
+                obj = json.loads(s)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(obj, dict):
+                continue
+            typed_val = str(obj.get("typed_value", ""))
+            if is_injection_text(typed_val) or is_injection_text(str(obj.get("symbol", ""))):
+                continue
+            obj.setdefault("entry_id", f"{cdir.stem}:{obj.get('symbol', 'entry')}")
+            obj["_cartridge"] = cdir.name
+            entries.append(obj)
+    return entries
+
+
+def search_cartridge_entries(
+    entries: List[Dict[str, Any]],
+    query_text: str,
+    pvs_tags: Optional[List[str]] = None,
+    max_hits: int = 6,
+    strict_identifiers: bool = False,
+) -> List[Dict[str, Any]]:
+    """Score cartridge entries by exact symbol/alias match (strict mode) or token + PVS tag match."""
+    q_tokens = [t.lower() for t in _TOKEN_RE.findall(query_text or "") if len(t) >= 2]
+    if not q_tokens:
+        return []
+    tag_filter = {t.strip().lower() for t in (pvs_tags or []) if t and t.strip()}
+    q_set = set(q_tokens)
+    scored: List[Tuple[float, Dict[str, Any]]] = []
+
+    for e in entries:
+        etags = {str(t).strip().lower() for t in (e.get("pvs_tags") or []) if str(t).strip()}
+        if tag_filter and etags and not (tag_filter & etags):
+            continue
+        sym_l = str(e.get("symbol", "")).strip().lower()
+        sym_tail = sym_l.rsplit("/", 1)[-1].strip()
+        aliases = {str(a).strip().lower() for a in (e.get("aliases") or []) if str(a).strip()}
+        score = 0.0
+        for tok in q_tokens:
+            if tok == sym_l or (sym_tail and tok == sym_tail):
+                score += 5.0
+            elif tok in aliases:
+                score += 3.0
+        if not strict_identifiers:
+            bag = set(_TOKEN_RE.findall(sym_l))
+            for a in aliases:
+                bag.update(_TOKEN_RE.findall(a))
+            for t in etags:
+                bag.update(_TOKEN_RE.findall(t))
+            for tok in q_set:
+                if tok in bag:
+                    score += 1.0
+        if score > 0:
+            scored.append((score, e))
+
+    scored.sort(key=lambda pair: (-pair[0], str(pair[1].get("entry_id", ""))))
+    out: List[Dict[str, Any]] = []
+    for _, e in scored[:max_hits]:
+        out.append({k: v for k, v in e.items() if not k.startswith("_")})
+    return out
 
 
 def _get_graph(root: Path) -> DependencyGraphCSR:
@@ -251,6 +423,114 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         )
         compiler = SleepCompilerV2(cart)
         return compiler.compile_traces(traces)
+
+    if name == "cog.lookup":
+        root = Path(str(args.get("root_path", ".") or "."))
+        query = str(args.get("query", "")).strip()
+        queries_arg = args.get("queries") or []
+        symbols_arg = [str(s).strip() for s in (args.get("symbols") or []) if str(s).strip()]
+        spans_arg = args.get("spans") or []
+        extra_carts = [str(c) for c in (args.get("cartridge_dirs") or []) if str(c).strip()]
+        pvs_tags = [str(t) for t in (args.get("pvs_tags") or []) if str(t).strip()] or None
+        include_index = bool(args.get("include_index", True))
+        max_hits = max(1, min(20, int(args.get("max_hits", 6))))
+
+        cart_dirs = discover_cartridge_dirs([root] if root.is_dir() else [], extra_carts)
+        entries = load_cartridge_entries(cart_dirs)
+
+        query_specs: List[Tuple[str, Optional[List[str]], int]] = []
+        if query:
+            query_specs.append((query, pvs_tags, max_hits))
+        if isinstance(queries_arg, list):
+            for item in queries_arg:
+                if isinstance(item, str) and item.strip():
+                    query_specs.append((item.strip(), pvs_tags, max_hits))
+                elif isinstance(item, dict) and str(item.get("query", "")).strip():
+                    qt = [str(t) for t in (item.get("pvs_tags") or []) if str(t).strip()] or pvs_tags
+                    qm = max(1, min(20, int(item.get("max_hits", max_hits))))
+                    query_specs.append((str(item["query"]).strip(), qt, qm))
+
+        cartridge_hits: List[Dict[str, Any]] = []
+        seen_eids: set[str] = set()
+        for q_text, q_tags, q_max in query_specs:
+            for e in search_cartridge_entries(entries, q_text, pvs_tags=q_tags, max_hits=q_max):
+                eid = str(e.get("entry_id", ""))
+                if eid not in seen_eids:
+                    seen_eids.add(eid)
+                    cartridge_hits.append(e)
+        if symbols_arg:
+            for e in search_cartridge_entries(
+                entries,
+                " ".join(symbols_arg),
+                pvs_tags=pvs_tags,
+                max_hits=max(max_hits, len(symbols_arg)),
+                strict_identifiers=True,
+            ):
+                eid = str(e.get("entry_id", ""))
+                if eid not in seen_eids:
+                    seen_eids.add(eid)
+                    cartridge_hits.append(e)
+
+        index_hits: List[Dict[str, Any]] = []
+        seen_idx: set[Tuple[str, str, int]] = set()
+        if include_index and root.is_dir():
+            try:
+                sync_workspace_index(root)
+            except Exception:
+                pass
+            idx_queries: List[Tuple[str, Optional[List[str]], Optional[List[str]], int]] = []
+            if symbols_arg:
+                idx_queries.append(("", symbols_arg, pvs_tags, max(8, len(symbols_arg) * 2)))
+            for q_text, q_tags, q_max in query_specs:
+                idx_queries.append((q_text, None, q_tags, q_max))
+            for q_text, q_syms, q_tags, q_max in idx_queries:
+                try:
+                    hits = query_index(root, query=q_text, symbols=q_syms, pvs_tags=q_tags, limit=q_max)
+                except Exception:
+                    hits = []
+                for h in hits:
+                    key = (h["symbol"], h["path"], int(h["line_no"]))
+                    if key in seen_idx or is_injection_text(h["text"]) or is_injection_text(h["symbol"]):
+                        continue
+                    seen_idx.add(key)
+                    index_hits.append(h)
+
+        spans_out: List[Dict[str, Any]] = []
+        if isinstance(spans_arg, list):
+            for sp in spans_arg:
+                if not isinstance(sp, dict):
+                    continue
+                fpath = Path(str(sp.get("file_path", "")))
+                if not fpath.is_absolute() and root.is_dir():
+                    fpath = root / fpath
+                line_no = max(1, int(sp.get("focus_line", sp.get("line_no", 1))))
+                if not fpath.is_file():
+                    spans_out.append({"ok": False, "file_path": str(fpath), "focus_line": line_no, "error": "File not found"})
+                    continue
+                text = fpath.read_text(encoding="utf-8", errors="replace")
+                if fpath.suffix.lower() in {".h", ".hpp", ".cpp", ".c"}:
+                    reg = scan_cpp_header_to_line(text, line_no)
+                    frame = CogFrame192.from_v1_register_file(reg)
+                else:
+                    frame = CogFrame192(line_id=line_no)
+                spans_out.append({
+                    "ok": True,
+                    "file_path": str(fpath),
+                    "focus_line": line_no,
+                    "cog_frame_192": frame.to_trace_dict(),
+                })
+
+        fenced_items: List[Dict[str, Any]] = list(cartridge_hits)
+        for h in index_hits:
+            fenced_items.append({"symbol": f"{h['symbol']} [{h['kind']}]", "typed_value": h["text"]})
+        fenced = fence_context(fenced_items)
+        return {
+            "hit_count": len(cartridge_hits) + len(index_hits),
+            "cartridge_hits": cartridge_hits,
+            "index_hits": index_hits,
+            "spans": spans_out,
+            "fenced_context": fenced,
+        }
 
     raise KeyError(f"Unknown MCP tool: {name}")
 

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cogspec"
-version = "2.0.0"
-description = "CogSpec v2.0 0-GPU CPU+RAM+SSD Modular Intelligence Microkernel, LoadoutBench, and cog-mcp Server"
+version = "2.1.0"
+description = "CogSpec v2.1 0-GPU CPU+RAM+SSD Modular Intelligence Microkernel, SQLite Auto-Index, LoadoutBench, and cog-mcp Server"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -19,6 +19,7 @@ Repository = "https://github.com/NonLocalityDev/cogspec"
 
 [project.scripts]
 cog-mcp = "cogspec.mcp_server:main"
+cog-hooks = "cogspec.agy_hooks:main"
 loadoutbench = "cogspec.loadout_runner:main"
 
 [tool.setuptools.packages.find]

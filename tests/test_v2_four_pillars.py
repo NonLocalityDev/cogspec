@@ -256,7 +256,7 @@ class CogSpecV2FourPillarTests(unittest.TestCase):
             resps = [json.loads(ln) for ln in proc.stdout.splitlines() if ln.strip()]
             self.assertEqual(len(resps), 7)
             self.assertEqual(resps[0]["result"]["protocolVersion"], "2026-07-28")
-            self.assertEqual(len(resps[1]["result"]["tools"]), 5)
+            self.assertEqual(len(resps[1]["result"]["tools"]), 6)
             self.assertTrue(resps[5]["result"]["structuredContent"]["committed"])
             self.assertEqual(resps[5]["result"]["structuredContent"]["blast_radius_hop"], 0)
 

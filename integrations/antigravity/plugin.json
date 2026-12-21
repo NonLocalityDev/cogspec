@@ -1,0 +1,14 @@
+{
+  "name": "cogspec",
+  "displayName": "CogSpec Cognitive Engine",
+  "version": "2.1.0",
+  "description": "Zero-dependency 0-GPU CogSpec microkernel with SQLite auto-indexing, batched cog.lookup, GRAPH_CSR, ACID tx_staging, and Antigravity lifecycle hooks.",
+  "author": {
+    "name": "Nonlocality Software"
+  },
+  "suggestedPrompts": [
+    "Batch-lookup the symbols and docs for this subsystem with cog.lookup",
+    "Walk the dependency chain and inspect scope registers for this symbol",
+    "Stage and verify a multi-file patch with cog.apply_verified_tx"
+  ]
+}
