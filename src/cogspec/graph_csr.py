@@ -40,6 +40,23 @@ def _crc32_str(text: str) -> str:
     return f"0x{zlib.crc32(text.encode('utf-8')) & 0xFFFFFFFF:08x}"
 
 
+def _scip_parse_symbol(scip_sym: str) -> Tuple[str, str]:
+    tail = scip_sym.rsplit(" ", 1)[-1]
+    tokens: List[str] = []
+    for part in re.split(r"[/\.#]+", tail):
+        if not part:
+            continue
+        cleaned = re.sub(r"\(.*$", "", part)
+        cleaned = re.sub(r"[^A-Za-z0-9_]", "", cleaned)
+        if cleaned:
+            tokens.append(cleaned)
+    if not tokens:
+        return "", ""
+    short = tokens[-1]
+    qualified = f"{tokens[-2]}::{tokens[-1]}" if len(tokens) >= 2 else short
+    return short, qualified
+
+
 def _pvs_for_path(rel_path: str) -> int:
     low = rel_path.lower()
     if low.endswith((".h", ".hpp", ".cpp")):
@@ -321,6 +338,63 @@ class DependencyGraphCSR:
             "transforms": len(self.transforms),
         }
 
+    def ingest_scip_json(self, scip_path: Path) -> Dict[str, int]:
+        # shortcut: expects JSON from 'scip print --json'; add protobuf decoder if binary .scip direct ingest is needed
+        data = json.loads(scip_path.read_text(encoding="utf-8"))
+        def_keys = {(d["artifact_id"], d.get("qualified_id", d["symbol_id"])) for d in self.defines}
+        ref_keys = {(r["artifact_id"], r.get("qualified_id", r["symbol_id"]), r["locus"]) for r in self.references}
+        doc_count = 0
+        def_added = 0
+        ref_added = 0
+
+        for doc in data.get("documents", []):
+            rel = str(doc.get("relative_path", "")).replace("\\", "/")
+            if not rel:
+                continue
+            doc_count += 1
+            for occ in doc.get("occurrences", []):
+                sym = str(occ.get("symbol", "")).strip()
+                if not sym or sym.startswith("local "):
+                    continue
+                short, qual = _scip_parse_symbol(sym)
+                if not short:
+                    continue
+                roles = int(occ.get("symbol_roles", 0))
+                rng = occ.get("range")
+                line = int(rng[0]) + 1 if isinstance(rng, list) and rng else 1
+                if roles & 1:
+                    dk = (rel, qual)
+                    if dk not in def_keys:
+                        self.defines.append(
+                            {
+                                "artifact_id": rel,
+                                "symbol_id": short,
+                                "qualified_id": qual,
+                                "kind_tag": "scip_def",
+                                "interface_hash": _crc32_str(sym),
+                            }
+                        )
+                        def_keys.add(dk)
+                        def_added += 1
+                else:
+                    locus = f"L{line}"
+                    rk = (rel, qual, locus)
+                    if rk not in ref_keys:
+                        self.references.append(
+                            {
+                                "artifact_id": rel,
+                                "symbol_id": short,
+                                "qualified_id": qual,
+                                "locus": locus,
+                                "contract_hash": "scip",
+                            }
+                        )
+                        ref_keys.add(rk)
+                        ref_added += 1
+            self.pvs_masks[rel] = _pvs_for_path(rel)
+
+        return {"documents": doc_count, "defines_added": def_added, "references_added": ref_added}
+
     def get_interface_hash(self, artifact_id: str) -> Optional[str]:
         for d in self.defines:
             if d["artifact_id"] == artifact_id:
@@ -364,6 +438,7 @@ class DependencyGraphCSR:
     ) -> Dict[str, object]:
         seed_syms: Set[str] = set()
         seed_artifacts: Set[str] = set()
+        is_qual = "::" in symbol_or_path
 
         if any(d["artifact_id"] == symbol_or_path for d in self.defines) or symbol_or_path in self.file_index:
             seed_artifacts.add(symbol_or_path)
@@ -371,6 +446,11 @@ class DependencyGraphCSR:
             for d in self.defines:
                 if d["artifact_id"] == symbol_or_path:
                     seed_syms.add(d["symbol_id"])
+        elif is_qual:
+            seed_syms.add(symbol_or_path)
+            for d in self.defines:
+                if d.get("qualified_id") == symbol_or_path:
+                    seed_artifacts.add(d["artifact_id"])
         else:
             seed_syms.add(symbol_or_path)
             for d in self.defines:
@@ -386,11 +466,12 @@ class DependencyGraphCSR:
             next_syms: Set[str] = set()
             if direction in ("downstream", "both"):
                 for r in self.references:
-                    if r["symbol_id"] in frontier_syms and r["artifact_id"] not in seed_artifacts:
+                    r_key = r.get("qualified_id") if (is_qual and r.get("qualified_id")) else r["symbol_id"]
+                    if r_key in frontier_syms and r["artifact_id"] not in seed_artifacts:
                         downstream.add(r["artifact_id"])
                         for d in self.defines:
                             if d["artifact_id"] == r["artifact_id"]:
-                                next_syms.add(d["symbol_id"])
+                                next_syms.add(d.get("qualified_id", d["symbol_id"]) if is_qual else d["symbol_id"])
                 for tr in self.transforms:
                     if tr["old_sym"] in frontier_syms:
                         downstream.add(tr["carrier_artifact_id"])
@@ -398,10 +479,12 @@ class DependencyGraphCSR:
             if direction in ("upstream", "both"):
                 for r in self.references:
                     if r["artifact_id"] in frontier_arts:
+                        r_match = r.get("qualified_id") if (is_qual and r.get("qualified_id")) else r["symbol_id"]
                         for d in self.defines:
-                            if d["symbol_id"] == r["symbol_id"] and d["artifact_id"] not in seed_artifacts:
+                            d_match = d.get("qualified_id") if (is_qual and d.get("qualified_id")) else d["symbol_id"]
+                            if d_match == r_match and d["artifact_id"] not in seed_artifacts:
                                 upstream.add(d["artifact_id"])
-                                next_syms.add(d["symbol_id"])
+                                next_syms.add(d_match)
             frontier_syms |= next_syms
 
         return {

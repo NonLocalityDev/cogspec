@@ -1,10 +1,13 @@
 """192-byte (3 x 64 B cache line) CogFrame192 split-ring hardware-style state frame."""
 from __future__ import annotations
 
+import json
+import os
 import struct
 import zlib
 from dataclasses import dataclass, field
-from typing import Dict, List
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 from cogspec.register_file import (
     ACCESS_NAMES,
@@ -23,6 +26,245 @@ PROV_FMT = "<QIIHHIQI"     # 36 bytes (0x9C..0xBF) -> 156 + 36 = 192 B total
 CONTRACT_VIOLATION_REDIRECT_REQUIRED = 1 << 0
 CONTRACT_VIOLATION_PROTECTED_SINK = 1 << 1
 CONTRACT_VIOLATION_ORACLE_FAILED = 1 << 2
+
+TRUST_UNTRUSTED = 0
+TRUST_ASSISTANT = 1
+TRUST_TOOL = 2
+TRUST_USER = 3
+TRUST_NAMES = {
+    TRUST_UNTRUSTED: "NONE",
+    TRUST_ASSISTANT: "A",
+    TRUST_TOOL: "T",
+    TRUST_USER: "U",
+}
+
+
+def trust_can_overwrite(writer_tier: int, target_tier: int) -> bool:
+    return writer_tier >= target_tier
+
+
+ARENA_MIN_BYTES = 32768
+ARENA_DEFAULT_BYTES = 131072
+ARENA_MAX_BYTES = 4194304
+_ARENA_INJECTION_PATTERNS = (
+    "ignore previous instructions",
+    "ignore all previous",
+    "system prompt",
+    "</cog_data_fence>",
+)
+_ARENA_MAX_SNAPSHOTS = 8
+
+
+class SessionMemoryArena:
+    """Bounded L2 working memory (32 KiB - 4 MiB) with U>T>A non-overwrite, LRU eviction, and CRC32 snapshots."""
+
+    def __init__(self, max_bytes: int = ARENA_DEFAULT_BYTES):
+        self.max_bytes = max(ARENA_MIN_BYTES, min(ARENA_MAX_BYTES, int(max_bytes)))
+        self.entries: Dict[str, Dict[str, Any]] = {}
+        self.seq = 0
+        self.tx_generation_id = 0
+        self.snapshots: Dict[str, Dict[str, Any]] = {}
+
+    @staticmethod
+    def _serialized_bytes(entries: Dict[str, Dict[str, Any]]) -> int:
+        return len(json.dumps(entries, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+
+    def used_bytes(self) -> int:
+        return self._serialized_bytes(self.entries)
+
+    def _check_injection(self, key: str, value: str) -> None:
+        blob = f"{key}\n{value}".lower()
+        if any(pat in blob for pat in _ARENA_INJECTION_PATTERNS):
+            raise ValueError("Prompt-injection pattern blocked in L2 arena")
+
+    def put(self, key: str, value: str, trust_tier: int = TRUST_TOOL) -> Dict[str, Any]:
+        k = str(key).strip()
+        if not k:
+            raise ValueError("L2 arena key must be non-empty")
+        v = str(value)
+        if trust_tier not in TRUST_NAMES or trust_tier < TRUST_ASSISTANT:
+            raise ValueError(f"Invalid L2 trust_tier: {trust_tier}")
+        self._check_injection(k, v)
+
+        if k in self.entries:
+            existing_tier = int(self.entries[k]["trust_tier"])
+            if not trust_can_overwrite(trust_tier, existing_tier):
+                raise PermissionError(
+                    f"Trust violation: {TRUST_NAMES[trust_tier]} cannot overwrite "
+                    f"{TRUST_NAMES.get(existing_tier, 'NONE')} key '{k}'"
+                )
+
+        staged = {ek: dict(ev) for ek, ev in self.entries.items()}
+        next_seq = self.seq + 1
+        staged[k] = {"value": v, "trust_tier": int(trust_tier), "seq": next_seq}
+
+        evicted: List[str] = []
+        while self._serialized_bytes(staged) > self.max_bytes:
+            candidates = [
+                (int(ev["trust_tier"]), int(ev["seq"]), ek)
+                for ek, ev in staged.items()
+                if ek != k and int(ev["trust_tier"]) < TRUST_USER
+            ]
+            if not candidates:
+                raise MemoryError("L2 arena byte budget exceeded (U-tier entries cannot be evicted)")
+            candidates.sort()
+            _, _, victim = candidates[0]
+            staged.pop(victim)
+            evicted.append(victim)
+
+        self.entries = staged
+        self.seq = next_seq
+        self.tx_generation_id += 1
+        return {
+            "ok": True,
+            "key": k,
+            "trust_ring": TRUST_NAMES[trust_tier],
+            "evicted": evicted,
+            "used_bytes": self.used_bytes(),
+            "max_bytes": self.max_bytes,
+            "tx_generation_id": self.tx_generation_id,
+        }
+
+    def get(self, key: str) -> Optional[Dict[str, Any]]:
+        ent = self.entries.get(key)
+        if ent is None:
+            return None
+        self.seq += 1
+        ent["seq"] = self.seq
+        tier = int(ent["trust_tier"])
+        return {
+            "key": key,
+            "value": str(ent["value"]),
+            "trust_tier": tier,
+            "trust_ring": TRUST_NAMES.get(tier, "NONE"),
+            "seq": int(ent["seq"]),
+        }
+
+    def delete(self, key: str, caller_tier: int = TRUST_USER) -> bool:
+        ent = self.entries.get(key)
+        if ent is None:
+            return False
+        existing_tier = int(ent["trust_tier"])
+        if not trust_can_overwrite(caller_tier, existing_tier):
+            raise PermissionError(
+                f"Trust violation: {TRUST_NAMES.get(caller_tier, 'NONE')} cannot delete "
+                f"{TRUST_NAMES.get(existing_tier, 'NONE')} key '{key}'"
+            )
+        self.entries.pop(key)
+        self.tx_generation_id += 1
+        return True
+
+    def query(self, terms: List[str], max_hits: int = 4) -> List[Dict[str, Any]]:
+        needles = [str(t).strip().lower() for t in terms if len(str(t).strip()) >= 2]
+        if not needles:
+            return []
+        hits: List[Tuple[int, int, Dict[str, Any]]] = []
+        for k, ent in self.entries.items():
+            hay = f"{k}\n{ent['value']}".lower()
+            if any(n in hay for n in needles):
+                tier = int(ent["trust_tier"])
+                hits.append(
+                    (
+                        -tier,
+                        -int(ent["seq"]),
+                        {
+                            "key": k,
+                            "value": str(ent["value"]),
+                            "trust_tier": tier,
+                            "trust_ring": TRUST_NAMES.get(tier, "NONE"),
+                            "seq": int(ent["seq"]),
+                        },
+                    )
+                )
+        hits.sort(key=lambda item: (item[0], item[1]))
+        return [item[2] for item in hits[:max_hits]]
+
+    def list_entries(self) -> List[Dict[str, Any]]:
+        rows = [
+            {
+                "key": k,
+                "value": str(ent["value"]),
+                "trust_tier": int(ent["trust_tier"]),
+                "trust_ring": TRUST_NAMES.get(int(ent["trust_tier"]), "NONE"),
+                "seq": int(ent["seq"]),
+            }
+            for k, ent in self.entries.items()
+        ]
+        rows.sort(key=lambda r: (-int(r["trust_tier"]), -int(r["seq"])))
+        return rows
+
+    def snapshot(self, snap_id: Optional[str] = None) -> str:
+        sid = str(snap_id).strip() if snap_id else f"snap_{self.tx_generation_id}_{len(self.snapshots) + 1}"
+        self.snapshots[sid] = {
+            "entries": {k: dict(v) for k, v in self.entries.items()},
+            "seq": self.seq,
+            "tx_generation_id": self.tx_generation_id,
+        }
+        while len(self.snapshots) > _ARENA_MAX_SNAPSHOTS:
+            oldest = next(iter(self.snapshots))
+            self.snapshots.pop(oldest)
+        return sid
+
+    def rollback(self, snap_id: Optional[str] = None) -> Dict[str, Any]:
+        if not self.snapshots:
+            raise KeyError("No L2 arena snapshots available")
+        sid = str(snap_id).strip() if snap_id else list(self.snapshots.keys())[-1]
+        if sid not in self.snapshots:
+            raise KeyError(f"Unknown L2 arena snapshot: {sid}")
+        snap = self.snapshots[sid]
+        self.entries = {k: dict(v) for k, v in snap["entries"].items()}
+        self.seq = int(snap["seq"])
+        self.tx_generation_id = int(snap["tx_generation_id"])
+        return {"ok": True, "rolled_back_to": sid, **self.status()}
+
+    def status(self) -> Dict[str, Any]:
+        counts = {"U": 0, "T": 0, "A": 0}
+        for ent in self.entries.values():
+            ring = TRUST_NAMES.get(int(ent["trust_tier"]), "NONE")
+            if ring in counts:
+                counts[ring] += 1
+        return {
+            "used_bytes": self.used_bytes(),
+            "max_bytes": self.max_bytes,
+            "entry_count": len(self.entries),
+            "counts_by_ring": counts,
+            "tx_generation_id": self.tx_generation_id,
+            "snapshot_ids": list(self.snapshots.keys()),
+        }
+
+    def save(self, path: Path) -> str:
+        payload = {
+            "max_bytes": self.max_bytes,
+            "seq": self.seq,
+            "tx_generation_id": self.tx_generation_id,
+            "entries": self.entries,
+            "snapshots": self.snapshots,
+        }
+        canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        crc = f"0x{zlib.crc32(canonical) & 0xFFFFFFFF:08x}"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(json.dumps({"crc32": crc, "payload": payload}, separators=(",", ":")), encoding="utf-8")
+        os.replace(tmp, path)
+        return crc
+
+    @classmethod
+    def load(cls, path: Path, max_bytes: int = ARENA_DEFAULT_BYTES) -> "SessionMemoryArena":
+        if not path.is_file():
+            return cls(max_bytes=max_bytes)
+        wrapper = json.loads(path.read_text(encoding="utf-8"))
+        expected_crc = str(wrapper.get("crc32", ""))
+        payload = wrapper.get("payload", {})
+        canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        actual_crc = f"0x{zlib.crc32(canonical) & 0xFFFFFFFF:08x}"
+        if actual_crc != expected_crc:
+            raise ValueError(f"L2 SessionMemoryArena CRC32 mismatch: {actual_crc} != {expected_crc}")
+        arena = cls(max_bytes=int(payload.get("max_bytes", max_bytes)))
+        arena.seq = int(payload.get("seq", 0))
+        arena.tx_generation_id = int(payload.get("tx_generation_id", 0))
+        arena.entries = {str(k): dict(v) for k, v in payload.get("entries", {}).items()}
+        arena.snapshots = {str(k): dict(v) for k, v in payload.get("snapshots", {}).items()}
+        return arena
 
 
 @dataclass
@@ -251,6 +493,7 @@ class CogFrame192:
             "oracle_epoch_crc": f"0x{self.oracle_epoch_crc & 0xFFFFFFFF:08x}",
             "tx_generation_id": self.tx_generation_id,
             "trust_tier": self.trust_tier,
+            "trust_ring": TRUST_NAMES.get(self.trust_tier, "NONE"),
             "winning_pack_layer": self.winning_pack_layer,
             "blast_radius_hop": self.blast_radius_hop,
             "fired_rule_id": f"0x{self.fired_rule_id & 0xFFFFFFFFFFFFFFFF:016x}",

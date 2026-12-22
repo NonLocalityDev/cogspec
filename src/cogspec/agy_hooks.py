@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 from cogspec.auto_index import index_single_file, index_stats, sync_workspace_index
+from cogspec.cog_frame import SessionMemoryArena, TRUST_USER
 from cogspec.mcp_server import (
     discover_cartridge_dirs,
     fence_context,
@@ -98,6 +99,9 @@ def _load_state(state_path: Path, cid: str) -> Dict[str, Any]:
         "catalog_injected": False,
         "catalog_sha256": "",
         "catalog_turn": 0,
+        "arena_injected": False,
+        "arena_sha256": "",
+        "arena_turn": 0,
         "dirty_files": [],
     }
     if not state_path.is_file():
@@ -226,6 +230,41 @@ def _guard_enabled(root: Path) -> bool:
     return (root / ".cog").is_dir() or (root / "cartridges").is_dir()
 
 
+def _read_workspace_arena_u_entries(roots: List[Path]) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    for root in roots:
+        arena_path = root / ".cog" / "session_arena.json"
+        if not arena_path.is_file():
+            continue
+        try:
+            arena = SessionMemoryArena.load(arena_path)
+        except Exception:
+            continue
+        u_rows = [e for e in arena.list_entries() if int(e["trust_tier"]) == TRUST_USER][:6]
+        for e in u_rows:
+            items.append({"symbol": f"mem:{e['key']}", "typed_value": e["value"], "trust_ring": "U"})
+    return items
+
+
+def _checkpoint_workspace_arenas(roots: List[Path]) -> None:
+    for root in roots:
+        arena_path = root / ".cog" / "session_arena.json"
+        if not arena_path.is_file():
+            continue
+        try:
+            arena = SessionMemoryArena.load(arena_path)
+            if not arena.entries:
+                continue
+            if arena.snapshots:
+                last_snap = list(arena.snapshots.values())[-1]
+                if int(last_snap.get("tx_generation_id", -1)) == arena.tx_generation_id:
+                    continue
+            arena.snapshot()
+            arena.save(arena_path)
+        except Exception:
+            continue
+
+
 def _clear_dirty_for_command(state: Dict[str, Any], cmd: str) -> bool:
     if state.get("dirty_files") and _verify_cmd_re().search(cmd):
         state["dirty_files"] = []
@@ -291,6 +330,20 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
                 state["catalog_sha256"] = cat_sha
                 state["catalog_turn"] = turn_idx
 
+        arena_items = _read_workspace_arena_u_entries(roots)
+        if arena_items:
+            arena_sha = hashlib.sha256(json.dumps(arena_items, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+            arena_stale = (
+                (not state.get("arena_injected"))
+                or (state.get("arena_sha256") != arena_sha)
+                or ((turn_idx - int(state.get("arena_turn", 0))) >= INJECTED_ENTRY_TTL_TURNS)
+            )
+            if arena_stale:
+                chunks.append(fence_context(arena_items))
+                state["arena_injected"] = True
+                state["arena_sha256"] = arena_sha
+                state["arena_turn"] = turn_idx
+
         entry_turns: Dict[str, int] = {
             str(k): int(v) for k, v in dict(state.get("injected_entry_turns") or {}).items()
             if (turn_idx - int(v)) < INJECTED_ENTRY_TTL_TURNS
@@ -326,6 +379,7 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         if tname.lower().removeprefix("cortex_step_type_") == "run_command":
             state = _load_state(state_path, cid)
             if _clear_dirty_for_command(state, str(targs_dict.get("CommandLine", ""))):
+                _checkpoint_workspace_arenas(roots)
                 _save_state(state_path, state)
         return {"decision": "allow"}
 
@@ -361,6 +415,7 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
                     break
         elif tname == "run_command":
             if _clear_dirty_for_command(state, str(targs.get("CommandLine", ""))):
+                _checkpoint_workspace_arenas(roots)
                 changed = True
         if changed:
             _save_state(state_path, state)

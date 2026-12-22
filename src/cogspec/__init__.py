@@ -1,2 +1,2 @@
-"""CogSpec v2.0 Reference CPU Microkernel, LoadoutBench, & cog-mcp Server."""
-__version__ = "2.0.0"
+"""CogSpec v2.2 Reference CPU Microkernel, SQLite Auto-Index, L2 Arena, LoadoutBench, & cog-mcp Server."""
+__version__ = "2.2.0"

@@ -1,4 +1,4 @@
-# CogSpec v2.1 & LoadoutBench
+# CogSpec v2.2 & LoadoutBench
 
 [![CogSpec CI](https://github.com/NonLocalityDev/cogspec/actions/workflows/ci.yml/badge.svg)](https://github.com/NonLocalityDev/cogspec/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -10,9 +10,9 @@ Coding agents waste tens of thousands of tokens re-reading headers, docs, and sp
 It is built for real-time apps (Unreal Engine 5, Blender, Godot, Unity, CAD, DCC tools) where the engine already owns the GPU, and works just as well for ordinary C++, Python, Rust, or TypeScript repos.
 
 **What's in the box:**
-- **`cog-mcp` (`src/cogspec/mcp_server.py`):** Stateless JSON-RPC 2.0 `stdio` MCP server exposing 6 deterministic tools (`cog.lookup`, `cog.index_workspace`, `cog.walk_chain`, `cog.inspect_span`, `cog.apply_verified_tx`, `cog.sleep_crystallize`).
-- **`cog-hooks` + `integrations/antigravity/` (`src/cogspec/agy_hooks.py`):** Portable lifecycle hooks (`PreInvocation`, `PreToolUse`, `PostToolUse`, `Stop`) and a drop-in Antigravity plugin template with catalog prefetch, declarative regex guards, and background-build-safe verification reminders.
-- **v2 Microkernel & `LoadoutBench`:** `16 KiB`-aligned `CGXPACK2` packs, incremental 3-table `GRAPH_CSR`, read-only `.uasset` lens, off-disk ACID `tx_staging`, 4-Gate `sleep_v2` rule crystallization, `192 B` `CogFrame192` state frames, an HTML trace viewer, and native compiler/Blender grading.
+- **`cog-mcp` (`src/cogspec/mcp_server.py`):** Stateless JSON-RPC 2.0 `stdio` MCP server exposing 8 deterministic tools (`cog.lookup`, `cog.explore`, `cog.memory`, `cog.index_workspace`, `cog.walk_chain`, `cog.inspect_span`, `cog.apply_verified_tx`, `cog.sleep_crystallize`).
+- **`cog-hooks` + `integrations/antigravity/` (`src/cogspec/agy_hooks.py`):** Portable lifecycle hooks (`PreInvocation`, `PreToolUse`, `PostToolUse`, `Stop`) and a drop-in Antigravity plugin template with catalog + `U`-ring L2 memory prefetch, declarative regex guards, auto-checkpointing, and background-build-safe verification reminders.
+- **v2.2 Microkernel & `LoadoutBench`:** L1 `192 B` `CogFrame192` frames (`U > T > A` trust lattice) + L2 bounded `SessionMemoryArena` (`32 KiB–4 MiB`, CRC32 snapshots) + L3 `16 KiB`-aligned `CGXPACK2` packs, incremental 3-table `GRAPH_CSR` with optional qualified SCIP JSON ingest, read-only `.uasset` lens, off-disk ACID `tx_staging`, 4-Gate `sleep_v2` rule crystallization, an HTML trace viewer, and native compiler/Blender grading.
 
 ---
 
@@ -44,7 +44,7 @@ python scripts/verify_v2_end_to_end.py
 python scripts/generate_20_canaries.py --verify
 ```
 
-The unit suite runs **24 tests** (including `CGXPACK1/2`, `CogFrame192`, `.uasset` lens, ACID `tx_staging`, `sleep_v2`, SQLite `auto_index`, `cog.lookup`, `agy_hooks`, and IP/path hygiene checks). Native C++ oracle tests automatically use `msvc_cl` on Windows or `clang++`/`g++` on Linux/macOS; Blender tests run against headless Blender 5.x when installed.
+The unit suite runs **27 tests** (including `CGXPACK1/2`, `CogFrame192`, `SessionMemoryArena`, `U > T > A` trust lattice, qualified SCIP JSON ingest, `.uasset` lens, ACID `tx_staging`, `sleep_v2`, SQLite `auto_index`, `cog.lookup`, `cog.explore`, `cog.memory`, `agy_hooks`, and IP/path hygiene checks). Native C++ oracle tests automatically use `msvc_cl` on Windows or `clang++`/`g++` on Linux/macOS; Blender tests run against headless Blender 5.x when installed.
 
 ### Mount in an MCP Client
 
@@ -88,11 +88,11 @@ Instead of dumping full headers or giant markdown specs into the prompt on every
 
 1. **Turn 0 (`PreInvocation`):**
    - Incrementally syncs the local SQLite `auto_index` (`mtime` diff; DBs live in `~/.cache/cogspec/index/`, never inside your repo).
-   - Injects `[CogSpec RegisterFile]` for each active workspace root that has `.cog/registers.json` (deduplicated on an 8-turn TTL / SHA256 hash).
+   - Injects `[CogSpec RegisterFile]` for each active workspace root that has `.cog/registers.json` and `U`-ring `SessionMemoryArena` entries from `.cog/session_arena.json` (deduplicated on an 8-turn TTL / SHA256 hash so user constraints survive compactions).
    - Injects a compact `[CogSpec Catalog]` showing cartridge entry counts, top PVS tags, and `auto_index` symbol counts.
    - Prefetches **only exact symbol/alias hits** from cartridges (no noisy dumps on broad keywords), wrapped inside `<COG_DATA_FENCE trust="data-only">`.
    - Empty or scratch chats with no active workspace are complete no-ops (zero DBs created, nothing injected).
-2. **Turn 1 (Batched `cog.lookup`):** The agent fetches everything it needs—cartridge facts, indexed C++/script/Markdown symbols, and `CogFrame192` line scopes—in **one** call:
+2. **Turn 1 (Batched `cog.lookup` / One-Shot `cog.explore`):** The agent fetches everything it needs—cartridge facts, indexed C++/script/Markdown symbols, `GRAPH_CSR` call chains, L2 `SessionMemoryArena` hits, and `CogFrame192` line scopes—in **one** call:
    ```json
    {
      "root_path": "/path/to/your/app",
@@ -102,16 +102,18 @@ Instead of dumping full headers or giant markdown specs into the prompt on every
    }
    ```
 3. **Edit & Verify (`PreToolUse` / `PostToolUse` / `Stop`):**
-   - `PreToolUse` checks optional workspace regex rules (`.cog/oracle_rules.json`) and clears dirty verification state when an allowed build/test command launches—so slow **async/background builds** never trigger false stop reminders.
+   - `PreToolUse` checks optional workspace regex rules (`.cog/oracle_rules.json`), clears dirty verification state, and auto-snapshots `.cog/session_arena.json` when an allowed build/test command launches—so slow **async/background builds** never trigger false stop reminders.
    - `PostToolUse` re-indexes any modified file in SQLite immediately and marks source files dirty in repos that contain `.cog/` or `cartridges/` (or when `COGSPEC_FORGETTING_GUARD=1`).
    - `Stop` fires **at most once** if source files were modified without launching a build/test command, reminding the agent to verify before finishing.
 
-### `cog-mcp` Tools Reference (6 Tools)
+### `cog-mcp` Tools Reference (8 Tools)
 
 | Tool | Key Inputs | When to Use |
 | :--- | :--- | :--- |
-| **`cog.lookup`** | `root_path`, `query`/`queries`, `symbols`, `spans`, `cartridge_dirs`, `pvs_tags`, `include_index`, `max_hits` | Default first stop. Batches `.cgx`/`.cog` cartridge lookup, SQLite `auto_index` search, and `CogFrame192` line scopes into one `<COG_DATA_FENCE>` response. |
-| **`cog.index_workspace`** | `root_path`, `incremental` | Build or refresh the 3-table `GRAPH_CSR` dependency graph (`.h`/`.hpp`/`.cpp`/`.ini`/`.py`/`.uasset`). |
+| **`cog.lookup`** | `root_path`, `query`/`queries`, `symbols`, `spans`, `cartridge_dirs`, `pvs_tags`, `include_index`, `max_hits` | Default first stop. Batches `.cgx`/`.cog` cartridge lookup (`U`), SQLite `auto_index` search (`T`), and `CogFrame192` line scopes into one `<COG_DATA_FENCE>` response. |
+| **`cog.explore`** | `symbol_or_path`, `root_path`, `focus_line`, `hop_limit`, `include_cartridges` | One-shot explorer combining `walk_chain` + `inspect_span` + cartridge (`U`) & L2 `SessionMemoryArena` hits in a single MCP turn. |
+| **`cog.memory`** | `action`, `root_path`, `key`, `value`, `trust_ring`, `snap_id`, `max_bytes` | Manage bounded L2 `SessionMemoryArena` (`32 KiB–4 MiB`) with `U > T > A` non-overwrite, LRU eviction, and CRC32 `snapshot`/`rollback`. |
+| **`cog.index_workspace`** | `root_path`, `incremental`, `scip_json_path` | Build or refresh the 3-table `GRAPH_CSR` dependency graph (`.h`/`.hpp`/`.cpp`/`.ini`/`.py`/`.uasset`), auto-ingesting optional qualified `Class::Method` SCIP JSON (`.cog/index.scip.json`). |
 | **`cog.walk_chain`** | `symbol_or_path`, `hop_limit`, `direction`, `root_path` | Check upstream/downstream blast radius across headers, code, `[CoreRedirects]`, and `.uasset` imports before renaming or changing an interface. |
 | **`cog.inspect_span`** | `file_path`, `focus_line`, `root_path` | Pull `CogFrame192` registers (access specifier, `#if` guards, inbound refs), LOD-1 class skeleton, and `±16` verbatim lines around a single target line. |
 | **`cog.apply_verified_tx`** | `root_path`, `patches`, `verify_target`, `prompt_args` | Stage multi-file span edits off-disk, enforce redirect closure + Protected Sink sandboxing + `OracleGate`, and commit atomically (`os.replace`). |

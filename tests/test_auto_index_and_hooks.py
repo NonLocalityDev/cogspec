@@ -342,6 +342,48 @@ class AutoIndexAndHooksTests(unittest.TestCase):
         )
         self.assertEqual(stop3["decision"], "stop")
 
+    def test_agy_hooks_l2_arena_u_ring_prefetch_and_auto_snapshot(self) -> None:
+        from cogspec.cog_frame import SessionMemoryArena, TRUST_TOOL, TRUST_USER
+
+        ws = self.tmp / "RepoArena"
+        (ws / ".cog").mkdir(parents=True)
+        arena_path = ws / ".cog" / "session_arena.json"
+        arena = SessionMemoryArena()
+        arena.put("ShipGateRule", "Keep .Build.cs immutable.", trust_tier=TRUST_USER)
+        arena.put("TempToolNote", "Scratch observation.", trust_tier=TRUST_TOOL)
+        arena.save(arena_path)
+        art = self.tmp / "art-arena"
+
+        out1 = handle_hook(
+            "PreInvocation",
+            {"conversationId": "c-arena", "workspacePaths": [str(ws)], "artifactDirectoryPath": str(art), "lastUserInput": "hi", "invocationNum": 0},
+        )
+        msg1 = out1["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn('<COG_DATA_FENCE trust="data-only">', msg1)
+        self.assertIn("[U|mem:ShipGateRule]", msg1)
+        self.assertNotIn("TempToolNote", msg1)
+
+        # Unchanged arena is deduplicated on turn 2.
+        out2 = handle_hook(
+            "PreInvocation",
+            {"conversationId": "c-arena", "workspacePaths": [str(ws)], "artifactDirectoryPath": str(art), "lastUserInput": "again", "invocationNum": 0},
+        )
+        self.assertEqual(out2, {})
+
+        # Source edit followed by verify command auto-checkpoints L2 arena.
+        src = ws / "app.py"
+        src.write_text("x = 1\n", encoding="utf-8")
+        handle_hook(
+            "PostToolUse",
+            {"conversationId": "c-arena", "workspacePaths": [str(ws)], "artifactDirectoryPath": str(art), "toolCall": {"name": "edit_file", "args": {"Path": str(src)}}},
+        )
+        handle_hook(
+            "PreToolUse",
+            {"conversationId": "c-arena", "workspacePaths": [str(ws)], "artifactDirectoryPath": str(art), "toolCall": {"name": "run_command", "args": {"CommandLine": "python -m unittest"}}},
+        )
+        reloaded = SessionMemoryArena.load(arena_path)
+        self.assertEqual(len(reloaded.snapshots), 1)
+
     def test_no_private_or_local_paths_in_public_repo(self) -> None:
         scan_targets = [
             ROOT / "src",

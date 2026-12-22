@@ -13,7 +13,7 @@
 
 1. **Exact Memory (`CGXPACK2` + `GRAPH_CSR` + Read-Only `LENSES`):**
    - `16 KiB`-aligned binary packs supporting both zero-copy `mmap` and unbuffered `FILE_FLAG_NO_BUFFERING` (`direct_io`) for `PAK_DATA` while pinning `PAK_INDEX` in RAM.
-   - 3-table incremental dependency graph (`Defines`, `References`, `Transforms`) with 64-bit PVS subsystem bitmasks and Dark-Edge detection.
+   - 3-table incremental dependency graph (`Defines`, `References`, `Transforms`) with 64-bit PVS subsystem bitmasks, optional SCIP JSON ingest (`qualified_id` disambiguation), and Dark-Edge detection.
    - Zero-import, read-only `.uasset` perimeter lens (`0x9E2A83C1` magic + `NameMap`/`ImportMap` extraction) gated by `< 5 ms` execution, `0` bytes mutated, and `>= 95%` symbol resolution closure against `.h` `Defines`.
 2. **Hard Verification (`tx_staging` ACID `ActionBus` + `OracleGate`):**
    - Off-disk Copy-on-Write multi-file span staging (preserving CRLF/LF and untouched formatting), Ring-0 Protected Sink denylist, and atomic temp-file + `os.replace` commit.
@@ -25,8 +25,9 @@
    - **Gate 2 & 3:** `K >= 2` nursery promotion into `0`-token `invariants.jsonl` or parameterized `templates.jsonl` iff Two-Part MDL (`bits_packed < bits_wake_saved`) passes with `0` false positives + **Subsumption GC** (deleting subsumed narrower rules).
    - **Gate 4:** Counterexample scope-register refinement using `CogFrame192` bi-valued symbolic enums.
 4. **Neural Debugging & Transparency (`CogFrame192` + `cog-mcp/1.0`):**
-   - `192`-byte (`3 × 64 B` cache lines) split-ring frame with CRC32 integrity and mandatory bi-valued symbolic enum projection (`editoronly_data_scope`, `editor_scope`, `opaque_asset_impact`, `redirect_contract_status`).
-   - Deterministic `FrameProfile` replay (`replay_frame`) and stateless-request JSON-RPC 2.0 `stdio` MCP server (`cog.index_workspace`, `cog.walk_chain`, `cog.inspect_span`, `cog.apply_verified_tx`, `cog.sleep_crystallize`).
+   - `192`-byte (`3 × 64 B` cache lines) split-ring frame (**L1**) with CRC32 integrity, `U > T > A` trust lattice, and mandatory bi-valued symbolic enum projection (`editoronly_data_scope`, `editor_scope`, `opaque_asset_impact`, `redirect_contract_status`).
+   - Bounded **L2** `SessionMemoryArena` (`32 KiB–4 MiB`, default `128 KiB`) enforcing `U > T > A` non-overwrite, trust-ordered LRU eviction (never evicting `U`), injection blocking, and CRC32 snapshot/rollback alongside **L3** `CGXPACK2` `direct_io` packs.
+   - Deterministic `FrameProfile` replay (`replay_frame`) and stateless-request JSON-RPC 2.0 `stdio` MCP server (`cog.index_workspace`, `cog.walk_chain`, `cog.inspect_span`, `cog.apply_verified_tx`, `cog.sleep_crystallize`, `cog.lookup`, `cog.explore`, `cog.memory`).
 
 ---
 

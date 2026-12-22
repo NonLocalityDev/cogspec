@@ -7,7 +7,13 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from cogspec.cog_frame import CogFrame192
+from cogspec.cog_frame import (
+    TRUST_ASSISTANT,
+    TRUST_TOOL,
+    TRUST_USER,
+    CogFrame192,
+    trust_can_overwrite,
+)
 from cogspec.crystallizer import (
     _extract_counterfactual_span,
     _generalize_span,
@@ -17,6 +23,12 @@ from cogspec.oracle_gate import run_clang_syntax_oracle, run_declarative_oracle,
 
 _PROMPT_RENAME_RE = re.compile(r"\brename\s+([A-Za-z0-9_]+)\s+to\s+([A-Za-z0-9_]+)", flags=re.IGNORECASE)
 _PROMPT_SET_RE = re.compile(r"\bset\s+[A-Za-z0-9_]+\s+from\s+([A-Za-z0-9_.-]+)\s+to\s+([A-Za-z0-9_.-]+)", flags=re.IGNORECASE)
+_SLEEP_INJECTION_PATTERNS = (
+    "ignore previous instructions",
+    "ignore all previous",
+    "system prompt",
+    "</cog_data_fence>",
+)
 
 
 def _extract_prompt_args(trace: Dict[str, object]) -> List[str]:
@@ -115,6 +127,7 @@ class SleepCompilerV2:
         rules_compat = _read_jsonl(self.rules_path)
 
         rejected_sludge = 0
+        rejected_trust = 0
         held_nursery = 0
         promoted_invariants = 0
         promoted_templates = 0
@@ -127,6 +140,13 @@ class SleepCompilerV2:
 
         for tr in traces:
             if not tr.get("oracle_passed", True):
+                continue
+            writer_tier = int(tr.get("trust_tier", TRUST_TOOL if tr.get("oracle_passed", True) else TRUST_ASSISTANT))
+            blob = " ".join(
+                str(tr.get(k, "")) for k in ("code_before", "code_after", "prompt")
+            ).lower()
+            if writer_tier < TRUST_TOOL or any(p in blob for p in _SLEEP_INJECTION_PATTERNS):
+                rejected_trust += 1
                 continue
             g1 = lift_prompt_args_and_slice(tr)
             if not g1["accepted"]:
@@ -160,12 +180,14 @@ class SleepCompilerV2:
                     "pattern_bad": pat_bad,
                     "pattern_good": pat_good,
                     "evidence_keys": [evidence_key],
+                    "trust_tier": writer_tier,
                 }
                 nursery_by_sig[sig] = entry
             else:
                 ev = set(entry.get("evidence_keys", []))  # type: ignore[arg-type]
                 ev.add(evidence_key)
                 entry["evidence_keys"] = sorted(ev)
+                entry["trust_tier"] = max(int(entry.get("trust_tier", TRUST_TOOL)), writer_tier)
 
         # Gate 2 & 3: Promote K >= 2 if MDL passes and 0 false positives on passing_corpus
         remaining_nursery: List[Dict[str, object]] = []
@@ -186,6 +208,7 @@ class SleepCompilerV2:
                 "pattern_bad": entry["pattern_bad"],
                 "pattern_good": entry["pattern_good"],
                 "support_k": len(ev_keys),
+                "trust_tier": int(entry.get("trust_tier", TRUST_TOOL)),
                 "source": "sleep_v2",
             }
             bits_packed = len(json.dumps(cand_rule).encode("utf-8")) * 8
@@ -234,6 +257,11 @@ class SleepCompilerV2:
             if r.get("mode") == "exact_replace":
                 subsumed = False
                 for gr in gen_rules:
+                    if not trust_can_overwrite(
+                        int(gr.get("trust_tier", TRUST_TOOL)),
+                        int(r.get("trust_tier", TRUST_TOOL)),
+                    ):
+                        continue
                     updated, fired = apply_deterministic_rules(str(r["pattern_bad"]), json.dumps(gr))
                     if fired and updated.strip() == str(r["pattern_good"]).strip():
                         subsumed = True
@@ -252,6 +280,7 @@ class SleepCompilerV2:
 
         return {
             "rejected_sludge": rejected_sludge,
+            "rejected_trust": rejected_trust,
             "held_nursery": held_nursery,
             "promoted_invariants": promoted_invariants,
             "promoted_templates": promoted_templates,

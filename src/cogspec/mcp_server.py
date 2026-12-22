@@ -11,7 +11,16 @@ from typing import Any, Dict, List, Optional, Tuple
 os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 
 from cogspec.auto_index import query_index, sync_workspace_index
-from cogspec.cog_frame import CogFrame192
+from cogspec.cog_frame import (
+    ARENA_DEFAULT_BYTES,
+    TRUST_ASSISTANT,
+    TRUST_TOOL,
+    TRUST_USER,
+    CogFrame192,
+    SessionMemoryArena,
+)
+
+_RING_TO_TIER = {"A": TRUST_ASSISTANT, "T": TRUST_TOOL, "U": TRUST_USER}
 from cogspec.graph_csr import DependencyGraphCSR, inspect_uasset_readonly
 from cogspec.loadout_runner import _extract_focus_window, _extract_lod1_skeleton
 from cogspec.register_file import scan_cpp_header_to_line
@@ -38,6 +47,7 @@ TOOL_SPECS: List[Dict[str, Any]] = [
             "properties": {
                 "root_path": {"type": "string"},
                 "incremental": {"type": "boolean", "default": True},
+                "scip_json_path": {"type": "string"},
             },
             "required": ["root_path"],
         },
@@ -187,6 +197,62 @@ TOOL_SPECS: List[Dict[str, Any]] = [
             "required": ["hit_count", "cartridge_hits", "index_hits", "spans", "fenced_context"],
         },
     },
+    {
+        "name": "cog.explore",
+        "description": "One-shot symbol/path explorer returning GRAPH_CSR call chain, CogFrame192 span, and fenced cartridge facts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "symbol_or_path": {"type": "string"},
+                "root_path": {"type": "string", "default": "."},
+                "focus_line": {"type": "integer"},
+                "hop_limit": {"type": "integer", "default": 2},
+                "include_cartridges": {"type": "boolean", "default": True},
+            },
+            "required": ["symbol_or_path"],
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "resolved_file": {"type": ["string", "null"]},
+                "focus_line": {"type": "integer"},
+                "chain": {"type": "object"},
+                "span": {"type": ["object", "null"]},
+                "cartridge_hits": {"type": "array"},
+                "memory_hits": {"type": "array"},
+                "fenced_context": {"type": "string"},
+            },
+            "required": ["query", "chain", "fenced_context"],
+        },
+    },
+    {
+        "name": "cog.memory",
+        "description": "Bounded L2 SessionMemoryArena (32 KiB-4 MiB) with U>T>A trust enforcement, LRU eviction, and CRC32 snapshots.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": ["put", "get", "delete", "list", "snapshot", "rollback", "status"],
+                },
+                "root_path": {"type": "string", "default": "."},
+                "key": {"type": "string"},
+                "value": {"type": "string"},
+                "trust_ring": {"type": "string", "enum": ["U", "T", "A"], "default": "T"},
+                "snap_id": {"type": "string"},
+                "max_bytes": {"type": "integer"},
+            },
+            "required": ["action"],
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "ok": {"type": "boolean"},
+            },
+            "required": ["ok"],
+        },
+    },
 ]
 
 _GRAPH_CACHE: Dict[str, DependencyGraphCSR] = {}
@@ -206,7 +272,9 @@ def fence_context(items: List[Dict[str, Any]]) -> str:
         sym = str(item.get("symbol", "")).strip()
         val = str(item.get("typed_value", item.get("text", ""))).strip()
         val = re.sub(r"</?COG_DATA_FENCE[^>]*>", "", val, flags=re.IGNORECASE)
-        lines.append(f"- [{sym}] {val}")
+        ring = str(item.get("trust_ring", "")).strip()
+        label = f"{ring}|{sym}" if ring else sym
+        lines.append(f"- [{label}] {val}")
     lines.append("</COG_DATA_FENCE>")
     return "\n".join(lines)
 
@@ -327,6 +395,9 @@ def _get_graph(root: Path) -> DependencyGraphCSR:
     if key not in _GRAPH_CACHE:
         g = DependencyGraphCSR()
         g.index_workspace(root, incremental=False)
+        auto_scip = root / ".cog" / "index.scip.json"
+        if auto_scip.is_file():
+            g.ingest_scip_json(auto_scip)
         _GRAPH_CACHE[key] = g
     return _GRAPH_CACHE[key]
 
@@ -336,7 +407,14 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         root = Path(args["root_path"])
         key = str(root.resolve())
         g = _GRAPH_CACHE.setdefault(key, DependencyGraphCSR())
-        return g.index_workspace(root, incremental=bool(args.get("incremental", True)))
+        res = g.index_workspace(root, incremental=bool(args.get("incremental", True)))
+        scip_arg = args.get("scip_json_path")
+        scip_path = Path(str(scip_arg)) if scip_arg else (root / ".cog" / "index.scip.json")
+        if scip_path.is_file():
+            scip_stats = g.ingest_scip_json(scip_path)
+            res["scip_defines_added"] = scip_stats["defines_added"]
+            res["scip_references_added"] = scip_stats["references_added"]
+        return res
 
     if name == "cog.walk_chain":
         root = Path(args.get("root_path", "."))
@@ -520,9 +598,9 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
                     "cog_frame_192": frame.to_trace_dict(),
                 })
 
-        fenced_items: List[Dict[str, Any]] = list(cartridge_hits)
+        fenced_items: List[Dict[str, Any]] = [{**e, "trust_ring": "U"} for e in cartridge_hits]
         for h in index_hits:
-            fenced_items.append({"symbol": f"{h['symbol']} [{h['kind']}]", "typed_value": h["text"]})
+            fenced_items.append({"symbol": f"{h['symbol']} [{h['kind']}]", "typed_value": h["text"], "trust_ring": "T"})
         fenced = fence_context(fenced_items)
         return {
             "hit_count": len(cartridge_hits) + len(index_hits),
@@ -531,6 +609,116 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             "spans": spans_out,
             "fenced_context": fenced,
         }
+
+    if name == "cog.explore":
+        root = Path(str(args.get("root_path", ".") or "."))
+        query = str(args["symbol_or_path"]).strip()
+        g = _get_graph(root)
+        chain = g.walk_chain(query, hop_limit=int(args.get("hop_limit", 2)), direction="both")
+
+        resolved_file: Optional[str] = None
+        if (root / query).is_file():
+            resolved_file = Path(query).as_posix()
+        else:
+            q_name = Path(query).name
+            for d in g.defines:
+                if d.get("qualified_id") == query:
+                    resolved_file = str(d["artifact_id"])
+                    break
+            if resolved_file is None:
+                for d in g.defines:
+                    if d["symbol_id"] == query or Path(d["artifact_id"]).name == q_name:
+                        resolved_file = str(d["artifact_id"])
+                        break
+
+        explicit_line = args.get("focus_line")
+        focus_line = int(explicit_line) if explicit_line is not None else 1
+        if explicit_line is None and resolved_file and not resolved_file.lower().endswith(".uasset"):
+            candidate = root / resolved_file
+            if candidate.is_file():
+                leaf = query.rsplit("::", 1)[-1]
+                for idx, ln in enumerate(candidate.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+                    if query in ln or (leaf and leaf in ln):
+                        focus_line = idx
+                        break
+
+        span: Optional[Dict[str, Any]] = None
+        if resolved_file and (root / resolved_file).is_file():
+            span = dispatch_tool(
+                "cog.inspect_span",
+                {"file_path": resolved_file, "focus_line": focus_line, "root_path": str(root)},
+            )
+
+        cartridge_hits: List[Dict[str, Any]] = []
+        fenced_items: List[Dict[str, Any]] = []
+        if bool(args.get("include_cartridges", True)):
+            lk = dispatch_tool(
+                "cog.lookup",
+                {
+                    "root_path": str(root),
+                    "symbols": list(chain.get("symbols") or [query]),
+                    "include_index": False,
+                    "max_hits": 4,
+                },
+            )
+            cartridge_hits = lk["cartridge_hits"]
+            fenced_items.extend({**e, "trust_ring": "U"} for e in cartridge_hits)
+
+        memory_hits: List[Dict[str, Any]] = []
+        arena_path = root / ".cog" / "session_arena.json"
+        if arena_path.is_file():
+            arena = SessionMemoryArena.load(arena_path)
+            terms = [query] + [str(s) for s in (chain.get("symbols") or [])]
+            memory_hits = arena.query(terms, max_hits=4)
+            for m in memory_hits:
+                fenced_items.append(
+                    {"symbol": f"mem:{m['key']}", "typed_value": m["value"], "trust_ring": m["trust_ring"]}
+                )
+
+        return {
+            "query": query,
+            "resolved_file": resolved_file,
+            "focus_line": focus_line,
+            "chain": chain,
+            "span": span,
+            "cartridge_hits": cartridge_hits,
+            "memory_hits": memory_hits,
+            "fenced_context": fence_context(fenced_items),
+        }
+
+    if name == "cog.memory":
+        root = Path(str(args.get("root_path", ".") or "."))
+        action = str(args["action"]).strip().lower()
+        arena_path = root / ".cog" / "session_arena.json"
+        max_b = int(args.get("max_bytes", ARENA_DEFAULT_BYTES) or ARENA_DEFAULT_BYTES)
+        arena = SessionMemoryArena.load(arena_path, max_bytes=max_b)
+        tier = _RING_TO_TIER.get(str(args.get("trust_ring", "T")).upper(), TRUST_TOOL)
+
+        if action == "put":
+            out = arena.put(str(args["key"]), str(args["value"]), trust_tier=tier)
+            arena.save(arena_path)
+            return out
+        if action == "get":
+            ent = arena.get(str(args["key"]))
+            return {"ok": ent is not None, "entry": ent}
+        if action == "delete":
+            deleted = arena.delete(str(args["key"]), caller_tier=tier)
+            if deleted:
+                arena.save(arena_path)
+            return {"ok": deleted, "key": str(args["key"])}
+        if action == "list":
+            return {"ok": True, "entries": arena.list_entries(), **arena.status()}
+        if action == "snapshot":
+            sid = arena.snapshot(args.get("snap_id"))
+            arena.save(arena_path)
+            return {"ok": True, "snap_id": sid, **arena.status()}
+        if action == "rollback":
+            out = arena.rollback(args.get("snap_id"))
+            arena.save(arena_path)
+            return out
+        if action == "status":
+            return {"ok": True, **arena.status()}
+        raise ValueError(f"Unknown cog.memory action: {action}")
 
     raise KeyError(f"Unknown MCP tool: {name}")
 

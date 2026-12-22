@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cogspec"
-version = "2.1.0"
-description = "CogSpec v2.1 0-GPU CPU+RAM+SSD Modular Intelligence Microkernel, SQLite Auto-Index, LoadoutBench, and cog-mcp Server"
+version = "2.2.0"
+description = "CogSpec v2.2 0-GPU CPU+RAM+SSD Modular Intelligence Microkernel, L2 Arena, SQLite Auto-Index, LoadoutBench, and cog-mcp Server"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
