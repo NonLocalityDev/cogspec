@@ -253,6 +253,26 @@ TOOL_SPECS: List[Dict[str, Any]] = [
             "required": ["ok"],
         },
     },
+    {
+        "name": "cog.route",
+        "description": "Inspect, switch, pin, or clear the active routed workspace for hooks and default MCP calls.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "workspace": {"type": "string", "description": "Directory path or alias from routing_rules.json."},
+                "pin": {"type": "boolean", "default": True},
+                "clear": {"type": "boolean", "default": False},
+                "conversation_id": {"type": "string"},
+            },
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "ok": {"type": "boolean"},
+            },
+            "required": ["ok"],
+        },
+    },
 ]
 
 _GRAPH_CACHE: Dict[str, DependencyGraphCSR] = {}
@@ -261,6 +281,215 @@ _GRAPH_CACHE: Dict[str, DependencyGraphCSR] = {}
 def is_injection_text(text: str) -> bool:
     low = text.lower()
     return any(pat in low for pat in _INJECTION_PATTERNS)
+
+
+def _routing_rules_path() -> Path:
+    raw = os.environ.get("COGSPEC_ROUTING_RULES", "").strip()
+    return Path(raw) if raw else (Path.home() / ".cache" / "cogspec" / "routing_rules.json")
+
+
+def _active_route_path() -> Path:
+    raw = os.environ.get("COGSPEC_ACTIVE_ROUTE", "").strip()
+    return Path(raw) if raw else (Path.home() / ".cache" / "cogspec" / "active_route.json")
+
+
+def load_routing_rules() -> List[Dict[str, Any]]:
+    rp = _routing_rules_path()
+    if not rp.is_file():
+        return []
+    try:
+        data = json.loads(rp.read_text(encoding="utf-8"))
+        items = data.get("workspaces") if isinstance(data, dict) else None
+        return [x for x in items if isinstance(x, dict) and x.get("path")] if isinstance(items, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def known_workspaces(extra: Optional[List[str]] = None) -> List[Path]:
+    raw: List[str] = list(extra or [])
+    env_known = os.environ.get("COGSPEC_KNOWN_WORKSPACES", "").strip()
+    if env_known:
+        raw.extend(tok.strip() for tok in re.split(r"[;|]", env_known) if tok.strip())
+    for rule in load_routing_rules():
+        raw.append(str(rule.get("path", "")).strip())
+    out: List[Path] = []
+    seen: set[Path] = set()
+    for cand in raw:
+        if not cand:
+            continue
+        p = Path(cand)
+        if not (p.is_dir() and ((p / ".cog").is_dir() or (p / "cartridges").is_dir())):
+            continue
+        try:
+            rp = p.resolve()
+        except OSError:
+            continue
+        if rp not in seen:
+            seen.add(rp)
+            out.append(rp)
+    return out
+
+
+def extra_cartridge_dirs_for(roots: List[Path]) -> List[str]:
+    norm_roots = {str(r.resolve()).replace("\\", "/").lower().rstrip("/") for r in roots if r.is_dir()}
+    out: List[str] = []
+    seen: set[str] = set()
+    for rule in load_routing_rules():
+        rpath = Path(str(rule["path"]))
+        if not rpath.is_dir():
+            continue
+        rkey = str(rpath.resolve()).replace("\\", "/").lower().rstrip("/")
+        if rkey not in norm_roots:
+            continue
+        for cdir in (rule.get("extra_cartridge_dirs") or []):
+            cs = str(cdir).strip()
+            if cs and cs not in seen and Path(cs).is_dir():
+                seen.add(cs)
+                out.append(cs)
+    return out
+
+
+def read_active_route() -> Dict[str, Any]:
+    ap = _active_route_path()
+    if not ap.is_file():
+        return {}
+    try:
+        data = json.loads(ap.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def write_active_route(workspace: str, pinned: bool, source: str, conversation_id: str = "") -> Dict[str, Any]:
+    data: Dict[str, Any] = {
+        "workspace": workspace,
+        "pinned": bool(pinned),
+        "source": source,
+        "conversation_id": conversation_id,
+    }
+    ap = _active_route_path()
+    try:
+        ap.parent.mkdir(parents=True, exist_ok=True)
+        ap.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+    return data
+
+
+def clear_active_route() -> None:
+    ap = _active_route_path()
+    try:
+        if ap.is_file():
+            ap.unlink()
+    except OSError:
+        pass
+
+
+def resolve_workspace_alias(token: str, known: List[Path]) -> Optional[Path]:
+    tok = token.strip()
+    if not tok:
+        return None
+    cand = Path(tok)
+    if cand.is_dir():
+        try:
+            return cand.resolve()
+        except OSError:
+            return cand
+    low = tok.lower()
+    for k in known:
+        if k.name.lower() == low:
+            return k
+    for rule in load_routing_rules():
+        aliases = [str(a).strip().lower() for a in (rule.get("aliases") or [])]
+        if low in aliases:
+            rp = Path(str(rule["path"]))
+            if rp.is_dir():
+                try:
+                    return rp.resolve()
+                except OSError:
+                    return rp
+    matches = [k for k in known if low in k.name.lower()]
+    return matches[0] if len(matches) == 1 else None
+
+
+def detect_workspace_from_path(path_str: str, known: List[Path]) -> Optional[Path]:
+    if not path_str:
+        return None
+    norm = path_str.replace("\\", "/").lower().rstrip("/")
+    best: Optional[Path] = None
+    best_len = -1
+    for k in known:
+        kn = str(k).replace("\\", "/").lower().rstrip("/")
+        if (norm == kn or norm.startswith(kn + "/")) and len(kn) > best_len:
+            best = k
+            best_len = len(kn)
+    return best
+
+
+def detect_workspace_from_command(cmd: str, known: List[Path]) -> Optional[Path]:
+    if not cmd:
+        return None
+    norm = cmd.replace("\\", "/").lower()
+    best: Optional[Path] = None
+    best_len = -1
+    for k in known:
+        kn = str(k).replace("\\", "/").lower().rstrip("/")
+        if kn in norm and len(kn) > best_len:
+            best = k
+            best_len = len(kn)
+    if best is not None:
+        return best
+    for rule in load_routing_rules():
+        rp = Path(str(rule["path"]))
+        if not rp.is_dir():
+            continue
+        for pat in (rule.get("command_patterns") or []):
+            try:
+                if re.search(str(pat), cmd, re.IGNORECASE):
+                    return rp.resolve()
+            except re.error:
+                continue
+    return None
+
+
+def detect_workspace_from_prompt(prompt: str, known: List[Path]) -> Optional[Path]:
+    if not prompt:
+        return None
+    matched: List[Path] = []
+    seen: set[Path] = set()
+    rules = load_routing_rules()
+    for rule in rules:
+        rp = Path(str(rule["path"]))
+        if not (rp.is_dir() and ((rp / ".cog").is_dir() or (rp / "cartridges").is_dir())):
+            continue
+        resolved = rp.resolve()
+        for pat in (rule.get("prompt_patterns") or []):
+            try:
+                if re.search(str(pat), prompt, re.IGNORECASE):
+                    if resolved not in seen:
+                        seen.add(resolved)
+                        matched.append(resolved)
+                    break
+            except re.error:
+                continue
+    if not rules:
+        for k in known:
+            if len(k.name) >= 4 and re.search(rf"\b{re.escape(k.name)}\b", prompt, re.IGNORECASE):
+                if k not in seen:
+                    seen.add(k)
+                    matched.append(k)
+    return matched[0] if len(matched) == 1 else None
+
+
+def resolve_effective_root(raw_root: Any) -> Path:
+    s = str(raw_root or "").strip()
+    if s and s != ".":
+        return Path(s)
+    route = read_active_route()
+    ws = str(route.get("workspace", "")).strip()
+    if ws and Path(ws).is_dir():
+        return Path(ws)
+    return Path(".")
 
 
 def fence_context(items: List[Dict[str, Any]]) -> str:
@@ -403,8 +632,63 @@ def _get_graph(root: Path) -> DependencyGraphCSR:
 
 
 def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    if name == "cog.route":
+        known = known_workspaces()
+        if bool(args.get("clear", False)):
+            clear_active_route()
+            return {
+                "ok": True,
+                "action": "cleared",
+                "routed_workspace": "",
+                "pinned": False,
+                "known_workspaces": [str(p) for p in known],
+            }
+        ws_tok = str(args.get("workspace", "")).strip()
+        if not ws_tok:
+            route = read_active_route()
+            return {
+                "ok": True,
+                "action": "status",
+                "routed_workspace": str(route.get("workspace", "")),
+                "pinned": bool(route.get("pinned", False)),
+                "source": str(route.get("source", "")),
+                "known_workspaces": [str(p) for p in known],
+            }
+        resolved = resolve_workspace_alias(ws_tok, known)
+        if resolved is None:
+            return {
+                "ok": False,
+                "error": f"Unknown workspace or alias: {ws_tok}",
+                "known_workspaces": [str(p) for p in known],
+            }
+        route = write_active_route(
+            str(resolved),
+            pinned=bool(args.get("pin", True)),
+            source="mcp:cog.route",
+            conversation_id=str(args.get("conversation_id", "")).strip(),
+        )
+        cart_dirs = discover_cartridge_dirs([resolved], extra_cartridge_dirs_for([resolved]))
+        regs: Dict[str, Any] = {}
+        reg_file = resolved / ".cog" / "registers.json"
+        if reg_file.is_file():
+            try:
+                loaded = json.loads(reg_file.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    regs = loaded
+            except (OSError, json.JSONDecodeError):
+                pass
+        return {
+            "ok": True,
+            "action": "routed",
+            "routed_workspace": route["workspace"],
+            "pinned": route["pinned"],
+            "source": route["source"],
+            "cartridges": [p.name for p in cart_dirs],
+            "registers": regs,
+        }
+
     if name == "cog.index_workspace":
-        root = Path(args["root_path"])
+        root = resolve_effective_root(args.get("root_path"))
         key = str(root.resolve())
         g = _GRAPH_CACHE.setdefault(key, DependencyGraphCSR())
         res = g.index_workspace(root, incremental=bool(args.get("incremental", True)))
@@ -417,7 +701,7 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return res
 
     if name == "cog.walk_chain":
-        root = Path(args.get("root_path", "."))
+        root = resolve_effective_root(args.get("root_path"))
         g = _get_graph(root)
         return g.walk_chain(
             str(args["symbol_or_path"]),
@@ -427,7 +711,8 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
 
     if name == "cog.inspect_span":
         fpath = Path(args["file_path"])
-        root = Path(args["root_path"]) if args.get("root_path") else None
+        raw_root = str(args.get("root_path", "") or "").strip()
+        root: Optional[Path] = resolve_effective_root(raw_root) if raw_root else (resolve_effective_root(".") if not fpath.is_absolute() else None)
         full = (root / fpath) if (root and not fpath.is_absolute()) else fpath
         if full.suffix.lower() == ".uasset":
             info = inspect_uasset_readonly(full)
@@ -503,7 +788,7 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return compiler.compile_traces(traces)
 
     if name == "cog.lookup":
-        root = Path(str(args.get("root_path", ".") or "."))
+        root = resolve_effective_root(args.get("root_path"))
         query = str(args.get("query", "")).strip()
         queries_arg = args.get("queries") or []
         symbols_arg = [str(s).strip() for s in (args.get("symbols") or []) if str(s).strip()]
@@ -513,7 +798,8 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         include_index = bool(args.get("include_index", True))
         max_hits = max(1, min(20, int(args.get("max_hits", 6))))
 
-        cart_dirs = discover_cartridge_dirs([root] if root.is_dir() else [], extra_carts)
+        merged_extra = list(dict.fromkeys(extra_carts + (extra_cartridge_dirs_for([root]) if root.is_dir() else [])))
+        cart_dirs = discover_cartridge_dirs([root] if root.is_dir() else [], merged_extra)
         entries = load_cartridge_entries(cart_dirs)
 
         query_specs: List[Tuple[str, Optional[List[str]], int]] = []
@@ -611,7 +897,7 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         }
 
     if name == "cog.explore":
-        root = Path(str(args.get("root_path", ".") or "."))
+        root = resolve_effective_root(args.get("root_path"))
         query = str(args["symbol_or_path"]).strip()
         g = _get_graph(root)
         chain = g.walk_chain(query, hop_limit=int(args.get("hop_limit", 2)), direction="both")
@@ -687,7 +973,7 @@ def dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         }
 
     if name == "cog.memory":
-        root = Path(str(args.get("root_path", ".") or "."))
+        root = resolve_effective_root(args.get("root_path"))
         action = str(args["action"]).strip().lower()
         arena_path = root / ".cog" / "session_arena.json"
         max_b = int(args.get("max_bytes", ARENA_DEFAULT_BYTES) or ARENA_DEFAULT_BYTES)

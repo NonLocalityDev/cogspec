@@ -18,10 +18,17 @@ from typing import Any, Dict, List, Tuple
 from cogspec.auto_index import index_single_file, index_stats, sync_workspace_index
 from cogspec.cog_frame import SessionMemoryArena, TRUST_USER
 from cogspec.mcp_server import (
+    detect_workspace_from_command,
+    detect_workspace_from_path,
+    detect_workspace_from_prompt,
     discover_cartridge_dirs,
+    extra_cartridge_dirs_for,
     fence_context,
+    known_workspaces,
     load_cartridge_entries,
+    read_active_route,
     search_cartridge_entries,
+    write_active_route,
 )
 
 INJECTED_ENTRY_TTL_TURNS = 8
@@ -103,6 +110,9 @@ def _load_state(state_path: Path, cid: str) -> Dict[str, Any]:
         "arena_sha256": "",
         "arena_turn": 0,
         "dirty_files": [],
+        "routed_workspace": "",
+        "route_pinned": False,
+        "route_source": "",
     }
     if not state_path.is_file():
         return default
@@ -272,6 +282,39 @@ def _clear_dirty_for_command(state: Dict[str, Any], cmd: str) -> bool:
     return False
 
 
+def _apply_route_to_state(
+    state: Dict[str, Any],
+    target: Path,
+    source: str,
+    pinned: bool = False,
+    cid: str = "",
+) -> bool:
+    try:
+        resolved = str(target.resolve())
+    except OSError:
+        resolved = str(target)
+    if state.get("routed_workspace") == resolved and bool(state.get("route_pinned", False)) == bool(pinned):
+        return False
+    state["routed_workspace"] = resolved
+    state["route_pinned"] = bool(pinned)
+    state["route_source"] = source
+    state["registers_injected"] = False
+    state["catalog_injected"] = False
+    state["arena_injected"] = False
+    write_active_route(resolved, pinned=bool(pinned), source=source, conversation_id=cid if pinned else "")
+    return True
+
+
+def _effective_roots(roots: List[Path], state: Dict[str, Any]) -> List[Path]:
+    routed = str(state.get("routed_workspace", "")).strip()
+    if routed and Path(routed).is_dir():
+        try:
+            return [Path(routed).resolve()]
+        except OSError:
+            return [Path(routed)]
+    return list(roots)
+
+
 def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     cid = str(payload.get("conversationId", "default")).strip() or "default"
     ws_paths = [str(x) for x in (payload.get("workspacePaths") or [])]
@@ -285,17 +328,47 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         state = _load_state(state_path, cid)
         turn_idx = int(state.get("turn_index", 0)) + 1
         state["turn_index"] = turn_idx
+        user_input = str(payload.get("lastUserInput", "")).strip()
+        known = known_workspaces([str(r) for r in roots])
 
-        for root in roots:
+        active_route = read_active_route()
+        route_ws = str(active_route.get("workspace", "")).strip()
+        route_cid = str(active_route.get("conversation_id", "")).strip()
+        if active_route.get("pinned") and route_ws and Path(route_ws).is_dir() and (not route_cid or route_cid == cid):
+            resolved_r = str(Path(route_ws).resolve())
+            if state.get("routed_workspace") != resolved_r or not state.get("route_pinned"):
+                state["routed_workspace"] = resolved_r
+                state["route_pinned"] = True
+                state["route_source"] = str(active_route.get("source", "mcp:cog.route"))
+                state["registers_injected"] = False
+                state["catalog_injected"] = False
+                state["arena_injected"] = False
+        elif state.get("route_pinned") and not route_ws:
+            state["routed_workspace"] = ""
+            state["route_pinned"] = False
+            state["route_source"] = ""
+            state["registers_injected"] = False
+            state["catalog_injected"] = False
+            state["arena_injected"] = False
+
+        if (not state.get("route_pinned")) and user_input:
+            detected = detect_workspace_from_prompt(user_input, known)
+            if detected is not None:
+                _apply_route_to_state(state, detected, "prompt", pinned=False, cid=cid)
+
+        eff_roots = _effective_roots(roots, state)
+        for root in eff_roots:
             try:
                 sync_workspace_index(root)
             except Exception:
                 pass
 
-        cart_dirs = discover_cartridge_dirs(roots)
+        cart_dirs = discover_cartridge_dirs(eff_roots, extra_cartridge_dirs_for(eff_roots))
         chunks: List[str] = []
 
-        reg_entries = _read_workspace_registers(roots)
+        reg_stale = False
+        cat_stale = False
+        reg_entries = _read_workspace_registers(eff_roots)
         if reg_entries:
             reg_sha = hashlib.sha256(
                 json.dumps([(str(r), d) for d, r in reg_entries], sort_keys=True).encode("utf-8")
@@ -316,7 +389,7 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
                 state["registers_sha256"] = reg_sha
                 state["registers_turn"] = turn_idx
 
-        catalog_text = _build_catalog_text(cart_dirs, roots)
+        catalog_text = _build_catalog_text(cart_dirs, eff_roots)
         if catalog_text:
             cat_sha = hashlib.sha256(catalog_text.encode("utf-8")).hexdigest()[:16]
             cat_stale = (
@@ -330,7 +403,15 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
                 state["catalog_sha256"] = cat_sha
                 state["catalog_turn"] = turn_idx
 
-        arena_items = _read_workspace_arena_u_entries(roots)
+        routed_ws = str(state.get("routed_workspace", "")).strip()
+        if routed_ws and eff_roots != roots and (reg_stale or cat_stale):
+            chunks.insert(
+                0,
+                f"[CogSpec Route] active={Path(routed_ws).name} "
+                f"(source={state.get('route_source', 'auto')}, pinned={bool(state.get('route_pinned', False))})",
+            )
+
+        arena_items = _read_workspace_arena_u_entries(eff_roots)
         if arena_items:
             arena_sha = hashlib.sha256(json.dumps(arena_items, sort_keys=True).encode("utf-8")).hexdigest()[:16]
             arena_stale = (
@@ -368,18 +449,19 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         return {}
 
     if event_name == "PreToolUse":
+        state = _load_state(state_path, cid)
+        eff_roots = _effective_roots(roots, state)
         tc = payload.get("toolCall") or {}
         tname = str(tc.get("name", ""))
         targs = tc.get("args") or {}
         targs_dict = targs if isinstance(targs, dict) else {}
-        decision, reason = _check_declarative_oracle(tname, targs_dict, roots)
+        decision, reason = _check_declarative_oracle(tname, targs_dict, eff_roots)
         if decision != "allow":
             return {"decision": decision, "reason": reason}
         # Clear dirty flags on launch so async/background verify runs do not false-trigger Stop.
         if tname.lower().removeprefix("cortex_step_type_") == "run_command":
-            state = _load_state(state_path, cid)
             if _clear_dirty_for_command(state, str(targs_dict.get("CommandLine", ""))):
-                _checkpoint_workspace_arenas(roots)
+                _checkpoint_workspace_arenas(eff_roots)
                 _save_state(state_path, state)
         return {"decision": "allow"}
 
@@ -393,11 +475,21 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         if not isinstance(targs, dict):
             return {}
         changed = False
+        known = known_workspaces([str(r) for r in roots])
+        if not state.get("route_pinned"):
+            detected_ws: Path | None = None
+            if tname in ("read_file", "write_file", "edit_file"):
+                detected_ws = detect_workspace_from_path(str(targs.get("Path", "")), known)
+            elif tname == "run_command":
+                detected_ws = detect_workspace_from_command(str(targs.get("CommandLine", "")), known)
+            if detected_ws is not None and _apply_route_to_state(state, detected_ws, f"tool:{tname}", pinned=False, cid=cid):
+                changed = True
+        eff_roots = _effective_roots(roots, state)
         if tname in ("write_file", "edit_file"):
             raw_p = _normalize_path(str(targs.get("Path", "")))
             if raw_p:
                 fpath = Path(raw_p)
-                for root in roots:
+                for root in eff_roots:
                     try:
                         fpath.resolve().relative_to(root.resolve())
                     except (OSError, ValueError):
@@ -415,7 +507,7 @@ def handle_hook(event_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
                     break
         elif tname == "run_command":
             if _clear_dirty_for_command(state, str(targs.get("CommandLine", ""))):
-                _checkpoint_workspace_arenas(roots)
+                _checkpoint_workspace_arenas(eff_roots)
                 changed = True
         if changed:
             _save_state(state_path, state)

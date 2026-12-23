@@ -10,7 +10,7 @@ Coding agents waste tens of thousands of tokens re-reading headers, docs, and sp
 It is built for real-time apps (Unreal Engine 5, Blender, Godot, Unity, CAD, DCC tools) where the engine already owns the GPU, and works just as well for ordinary C++, Python, Rust, or TypeScript repos.
 
 **What's in the box:**
-- **`cog-mcp` (`src/cogspec/mcp_server.py`):** Stateless JSON-RPC 2.0 `stdio` MCP server exposing 8 deterministic tools (`cog.lookup`, `cog.explore`, `cog.memory`, `cog.index_workspace`, `cog.walk_chain`, `cog.inspect_span`, `cog.apply_verified_tx`, `cog.sleep_crystallize`).
+- **`cog-mcp` (`src/cogspec/mcp_server.py`):** Stateless JSON-RPC 2.0 `stdio` MCP server exposing 9 deterministic tools (`cog.lookup`, `cog.explore`, `cog.memory`, `cog.route`, `cog.index_workspace`, `cog.walk_chain`, `cog.inspect_span`, `cog.apply_verified_tx`, `cog.sleep_crystallize`).
 - **`cog-hooks` + `integrations/antigravity/` (`src/cogspec/agy_hooks.py`):** Portable lifecycle hooks (`PreInvocation`, `PreToolUse`, `PostToolUse`, `Stop`) and a drop-in Antigravity plugin template with catalog + `U`-ring L2 memory prefetch, declarative regex guards, auto-checkpointing, and background-build-safe verification reminders.
 - **v2.2 Microkernel & `LoadoutBench`:** L1 `192 B` `CogFrame192` frames (`U > T > A` trust lattice) + L2 bounded `SessionMemoryArena` (`32 KiB–4 MiB`, CRC32 snapshots) + L3 `16 KiB`-aligned `CGXPACK2` packs, incremental 3-table `GRAPH_CSR` with optional qualified SCIP JSON ingest, read-only `.uasset` lens, off-disk ACID `tx_staging`, 4-Gate `sleep_v2` rule crystallization, an HTML trace viewer, and native compiler/Blender grading.
 
@@ -106,13 +106,14 @@ Instead of dumping full headers or giant markdown specs into the prompt on every
    - `PostToolUse` re-indexes any modified file in SQLite immediately and marks source files dirty in repos that contain `.cog/` or `cartridges/` (or when `COGSPEC_FORGETTING_GUARD=1`).
    - `Stop` fires **at most once** if source files were modified without launching a build/test command, reminding the agent to verify before finishing.
 
-### `cog-mcp` Tools Reference (8 Tools)
+### `cog-mcp` Tools Reference (9 Tools)
 
 | Tool | Key Inputs | When to Use |
 | :--- | :--- | :--- |
 | **`cog.lookup`** | `root_path`, `query`/`queries`, `symbols`, `spans`, `cartridge_dirs`, `pvs_tags`, `include_index`, `max_hits` | Default first stop. Batches `.cgx`/`.cog` cartridge lookup (`U`), SQLite `auto_index` search (`T`), and `CogFrame192` line scopes into one `<COG_DATA_FENCE>` response. |
 | **`cog.explore`** | `symbol_or_path`, `root_path`, `focus_line`, `hop_limit`, `include_cartridges` | One-shot explorer combining `walk_chain` + `inspect_span` + cartridge (`U`) & L2 `SessionMemoryArena` hits in a single MCP turn. |
 | **`cog.memory`** | `action`, `root_path`, `key`, `value`, `trust_ring`, `snap_id`, `max_bytes` | Manage bounded L2 `SessionMemoryArena` (`32 KiB–4 MiB`) with `U > T > A` non-overwrite, LRU eviction, and CRC32 `snapshot`/`rollback`. |
+| **`cog.route`** | `workspace`, `pin`, `clear`, `conversation_id` | Inspect, switch, pin, or clear the active routed workspace for hooks and default MCP calls (auto-routes on tool paths and unambiguous prompt cues via `routing_rules.json`). |
 | **`cog.index_workspace`** | `root_path`, `incremental`, `scip_json_path` | Build or refresh the 3-table `GRAPH_CSR` dependency graph (`.h`/`.hpp`/`.cpp`/`.ini`/`.py`/`.uasset`), auto-ingesting optional qualified `Class::Method` SCIP JSON (`.cog/index.scip.json`). |
 | **`cog.walk_chain`** | `symbol_or_path`, `hop_limit`, `direction`, `root_path` | Check upstream/downstream blast radius across headers, code, `[CoreRedirects]`, and `.uasset` imports before renaming or changing an interface. |
 | **`cog.inspect_span`** | `file_path`, `focus_line`, `root_path` | Pull `CogFrame192` registers (access specifier, `#if` guards, inbound refs), LOD-1 class skeleton, and `±16` verbatim lines around a single target line. |
@@ -238,6 +239,8 @@ When you want deeper structural support in `src/cogspec/`:
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `COGSPEC_INDEX_DIR` | `~/.cache/cogspec/index` | Directory where per-workspace SQLite `auto_index` databases are stored. |
+| `COGSPEC_ROUTING_RULES` | `~/.cache/cogspec/routing_rules.json` | Optional JSON mapping workspaces, aliases, prompt/command patterns, and `extra_cartridge_dirs`. |
+| `COGSPEC_ACTIVE_ROUTE` | `~/.cache/cogspec/active_route.json` | Pointer file tracking the active routed/pinned workspace across hooks and default MCP calls. |
 | `COGSPEC_VERIFY_CMD_REGEX` | Built-in build/test list | Case-insensitive regex matching commands that clear `[CogSpec ForgettingGuard]` dirty state. |
 | `COGSPEC_FORGETTING_GUARD` | unset | Set to `1` to enforce the `Stop` verification reminder even without `.cog/` or `cartridges/`. |
 | `CUDA_VISIBLE_DEVICES` | `""` (set by `cog-mcp`) | Keeps CogSpec strictly on CPU at `0 MB` GPU VRAM. |

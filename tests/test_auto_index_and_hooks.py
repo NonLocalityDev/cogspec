@@ -41,13 +41,22 @@ class AutoIndexAndHooksTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         self._prev_idx = os.environ.get("COGSPEC_INDEX_DIR")
+        self._prev_rules = os.environ.get("COGSPEC_ROUTING_RULES")
+        self._prev_route = os.environ.get("COGSPEC_ACTIVE_ROUTE")
         os.environ["COGSPEC_INDEX_DIR"] = str(self.tmp / "index")
+        os.environ["COGSPEC_ROUTING_RULES"] = str(self.tmp / "routing_rules.json")
+        os.environ["COGSPEC_ACTIVE_ROUTE"] = str(self.tmp / "active_route.json")
 
     def tearDown(self) -> None:
-        if self._prev_idx is None:
-            os.environ.pop("COGSPEC_INDEX_DIR", None)
-        else:
-            os.environ["COGSPEC_INDEX_DIR"] = self._prev_idx
+        for key, prev in (
+            ("COGSPEC_INDEX_DIR", self._prev_idx),
+            ("COGSPEC_ROUTING_RULES", self._prev_rules),
+            ("COGSPEC_ACTIVE_ROUTE", self._prev_route),
+        ):
+            if prev is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = prev
         self._tmp.cleanup()
 
     def test_auto_index_cpp_py_md_bp_and_reality_audit(self) -> None:
@@ -383,6 +392,128 @@ class AutoIndexAndHooksTests(unittest.TestCase):
         )
         reloaded = SessionMemoryArena.load(arena_path)
         self.assertEqual(len(reloaded.snapshots), 1)
+
+    def test_auto_route_on_tool_and_prompt_signals(self) -> None:
+        ws_alpha = self.tmp / "RepoAlpha"
+        ws_beta = self.tmp / "RepoBeta"
+        (ws_alpha / ".cog").mkdir(parents=True)
+        (ws_beta / ".cog").mkdir(parents=True)
+        (ws_alpha / ".cog" / "registers.json").write_text(json.dumps({"baseline": "ALPHA_BASE"}), encoding="utf-8")
+        (ws_beta / ".cog" / "registers.json").write_text(json.dumps({"baseline": "BETA_BASE"}), encoding="utf-8")
+        beta_file = ws_beta / "src" / "beta_widget.py"
+        beta_file.parent.mkdir(parents=True)
+        beta_file.write_text("class BetaWidget:\n    pass\n", encoding="utf-8")
+        extra_cart = self.tmp / "shared_cart.cgx" / "knowledge"
+        extra_cart.mkdir(parents=True)
+        (extra_cart / "entries.jsonl").write_text(
+            json.dumps({"entry_id": "xc1", "symbol": "BetaSharedRule", "typed_value": "Shared rule.", "pvs_tags": ["beta"]}) + "\n",
+            encoding="utf-8",
+        )
+        Path(os.environ["COGSPEC_ROUTING_RULES"]).write_text(
+            json.dumps(
+                {
+                    "workspaces": [
+                        {"path": str(ws_alpha), "aliases": ["alpha"], "prompt_patterns": [r"\balpha_mod\b"]},
+                        {
+                            "path": str(ws_beta),
+                            "aliases": ["beta"],
+                            "prompt_patterns": [r"\bbeta_widget\b"],
+                            "extra_cartridge_dirs": [str(extra_cart.parent)],
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        art = self.tmp / "art-route"
+        common = {"conversationId": "c-route", "workspacePaths": [str(ws_alpha)], "artifactDirectoryPath": str(art)}
+
+        # Generic prompt stays on RepoAlpha.
+        out0 = handle_hook("PreInvocation", {**common, "lastUserInput": "status", "invocationNum": 0})
+        msg0 = out0["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("ALPHA_BASE", msg0)
+        self.assertNotIn("[CogSpec Route]", msg0)
+
+        # Reading a file inside RepoBeta auto-routes and mounts extra_cartridge_dirs.
+        handle_hook("PostToolUse", {**common, "toolCall": {"name": "read_file", "args": {"Path": str(beta_file)}}})
+        out1 = handle_hook("PreInvocation", {**common, "lastUserInput": "continue", "invocationNum": 0})
+        msg1 = out1["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("[CogSpec Route] active=RepoBeta", msg1)
+        self.assertIn("BETA_BASE", msg1)
+        self.assertIn("shared_cart", msg1)
+
+        # Unambiguous prompt switches back to RepoAlpha when unpinned.
+        out2 = handle_hook("PreInvocation", {**common, "lastUserInput": "Fix alpha_mod issue", "invocationNum": 0})
+        msg2 = out2["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("ALPHA_BASE", msg2)
+
+    def test_cog_route_pin_override_bare_lookup_and_clear(self) -> None:
+        ws_alpha = self.tmp / "RepoAlpha"
+        ws_beta = self.tmp / "RepoBeta"
+        (ws_alpha / ".cog").mkdir(parents=True)
+        (ws_beta / ".cog").mkdir(parents=True)
+        (ws_alpha / ".cog" / "registers.json").write_text(json.dumps({"baseline": "ALPHA_BASE"}), encoding="utf-8")
+        (ws_beta / ".cog" / "registers.json").write_text(json.dumps({"baseline": "BETA_BASE"}), encoding="utf-8")
+        hdr = ws_beta / "src" / "BetaProbe.h"
+        hdr.parent.mkdir(parents=True)
+        hdr.write_text("class FBetaProbe {\npublic:\n    void Ping();\n};\n", encoding="utf-8")
+        Path(os.environ["COGSPEC_ROUTING_RULES"]).write_text(
+            json.dumps(
+                {
+                    "workspaces": [
+                        {"path": str(ws_alpha), "aliases": ["alpha"], "prompt_patterns": [r"\balpha_mod\b"]},
+                        {"path": str(ws_beta), "aliases": ["beta"], "prompt_patterns": [r"\bbeta_mod\b"]},
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        pin_resp = handle_jsonrpc(
+            {
+                "jsonrpc": "2.0",
+                "id": 91,
+                "method": "tools/call",
+                "params": {"name": "cog.route", "arguments": {"workspace": "beta", "pin": True, "conversation_id": "c-pin"}},
+            }
+        )
+        self.assertIsNotNone(pin_resp)
+        psc = pin_resp["result"]["structuredContent"]  # type: ignore[index]
+        self.assertTrue(psc["ok"] and psc["pinned"])
+        self.assertEqual(psc["registers"]["baseline"], "BETA_BASE")
+
+        # Bare cog.lookup inherits pinned RepoBeta root.
+        lk_resp = handle_jsonrpc(
+            {
+                "jsonrpc": "2.0",
+                "id": 92,
+                "method": "tools/call",
+                "params": {"name": "cog.lookup", "arguments": {"symbols": ["FBetaProbe"]}},
+            }
+        )
+        self.assertIsNotNone(lk_resp)
+        self.assertTrue(lk_resp["result"]["structuredContent"]["index_hits"])  # type: ignore[index]
+
+        # Pin blocks auto-override on prompt and PostToolUse.
+        art = self.tmp / "art-pin"
+        common = {"conversationId": "c-pin", "workspacePaths": [str(ws_alpha)], "artifactDirectoryPath": str(art)}
+        out_pin = handle_hook("PreInvocation", {**common, "lastUserInput": "Check alpha_mod", "invocationNum": 0})
+        self.assertIn("BETA_BASE", out_pin["injectSteps"][0]["systemMessage"]["systemMessage"])
+        handle_hook("PostToolUse", {**common, "toolCall": {"name": "read_file", "args": {"Path": str(ws_alpha / "README.md")}}})
+        self.assertEqual(handle_hook("PreInvocation", {**common, "lastUserInput": "next", "invocationNum": 0}), {})
+
+        # Clearing pin resumes auto-routing.
+        clr_resp = handle_jsonrpc(
+            {
+                "jsonrpc": "2.0",
+                "id": 93,
+                "method": "tools/call",
+                "params": {"name": "cog.route", "arguments": {"clear": True}},
+            }
+        )
+        self.assertEqual(clr_resp["result"]["structuredContent"]["action"], "cleared")  # type: ignore[index]
+        out_clr = handle_hook("PreInvocation", {**common, "lastUserInput": "Check alpha_mod", "invocationNum": 0})
+        self.assertIn("ALPHA_BASE", out_clr["injectSteps"][0]["systemMessage"]["systemMessage"])
 
     def test_no_private_or_local_paths_in_public_repo(self) -> None:
         scan_targets = [

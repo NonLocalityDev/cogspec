@@ -1,14 +1,14 @@
 {
   "name": "cogspec",
   "displayName": "CogSpec Cognitive Engine",
-  "version": "2.1.0",
-  "description": "Zero-dependency 0-GPU CogSpec microkernel with SQLite auto-indexing, batched cog.lookup, GRAPH_CSR, ACID tx_staging, and Antigravity lifecycle hooks.",
+  "version": "2.2.0",
+  "description": "Zero-dependency 0-GPU CogSpec v2.2 microkernel with L2 SessionMemoryArena, SQLite auto-indexing, batched cog.lookup/cog.explore, context auto-routing (cog.route), GRAPH_CSR, ACID tx_staging, and Antigravity lifecycle hooks.",
   "author": {
     "name": "Nonlocality Software"
   },
   "suggestedPrompts": [
     "Batch-lookup the symbols and docs for this subsystem with cog.lookup",
-    "Walk the dependency chain and inspect scope registers for this symbol",
+    "Explore the dependency chain, memory, and scope registers with cog.explore",
     "Stage and verify a multi-file patch with cog.apply_verified_tx"
   ]
 }

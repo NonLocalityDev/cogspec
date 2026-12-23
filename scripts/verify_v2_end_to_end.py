@@ -117,7 +117,7 @@ def main() -> int:
         )
         assert mcp_proc.returncode == 0
         mcp_out = [json.loads(ln) for ln in mcp_proc.stdout.splitlines() if ln.strip()]
-        assert mcp_out[0]["result"]["protocolVersion"] == "2026-07-28" and len(mcp_out[1]["result"]["tools"]) == 8
+        assert mcp_out[0]["result"]["protocolVersion"] == "2026-07-28" and len(mcp_out[1]["result"]["tools"]) == 9
 
         receipt = {
             "spec_version": "cogspec/2.0",

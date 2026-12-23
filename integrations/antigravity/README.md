@@ -1,6 +1,6 @@
 # CogSpec Antigravity Plugin Template
 
-Portable, zero-dependency Antigravity plugin template for CogSpec v2.1 (`cog-mcp` + lifecycle hooks + local SQLite `auto_index`).
+Portable, zero-dependency Antigravity plugin template for CogSpec v2.2 (`cog-mcp` + lifecycle hooks + local SQLite `auto_index` + context auto-routing).
 
 ## Install
 
